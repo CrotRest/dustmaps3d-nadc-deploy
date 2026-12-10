@@ -28,7 +28,6 @@ export function SkyMapSection() {
 /** Section 03 — the bubble plotter; the infrared galaxy sweeps in behind it. */
 export function BcpSection() {
   const { t } = useLang();
-  const { openModal } = useTools();
   const reveal = useReveal();
   return (
     <section id="bcp" className="showcase showcase--bcp">
@@ -36,8 +35,9 @@ export function BcpSection() {
         <div className="kicker">03</div>
         <h2 className="section-title">{t.bcpTitle}</h2>
         <p className="section-sub showcase__sub">{t.bcpSub}</p>
-        <button type="button" className="pill-link showcase__cta" onClick={() => openModal('bcp')}>
-          {t.featEnter} →
+        {/* 待上线: the bubble plotter cannot be opened from the main site for now */}
+        <button type="button" className="pill-link pill-link--pending showcase__cta" disabled aria-disabled="true">
+          {t.comingSoon}
         </button>
         <SkillPrompt which={2} className="skill-prompt--cta" />
       </div>

@@ -30,6 +30,7 @@ export const STRINGS = {
     sec1Sub: '输入三维位置，即时得到累积消光 E(B−V)。',
     queryTitle: '单点查询',
     featEnter: '进入工具',
+    comingSoon: '待上线',
     batchTitle: '批量查询',
     plotTitle: '绘制三维尘埃消光图',
     plotSub: '便捷绘制多种投影视图下的三维尘埃消光图。',
@@ -189,7 +190,8 @@ export const STRINGS = {
         items: [
           { name: '图集 · 12 张图与图注', fmt: 'WEB', open: 'gallery' },
           { name: '开放超泡交互式展示', fmt: '3D', href: 'https://nadc.china-vo.org/data/dustmaps/OSBs' },
-          { name: '空泡捕手计划DR1交互式展示', fmt: '3D', href: 'https://nadc.china-vo.org/data/dustmaps/BCP/3d-bubbles-viewer' },
+          // 待上线：主站上不给链接；原地址 https://nadc.china-vo.org/data/dustmaps/BCP/3d-bubbles-viewer 照常可用（审稿用）
+          { name: '空泡捕手计划DR1交互式展示', fmt: '3D', pending: true },
           { name: '尘埃穿越动画 · 1080p 60 秒', fmt: 'MP4', size: '≈97 MB', open: 'video' },
           { name: 'NADC 资源下载页', fmt: 'WEB', href: NADC_RESOURCES_URL },
         ],
@@ -313,6 +315,7 @@ export const STRINGS = {
     sec1Sub: 'Enter a 3D position and get the cumulative E(B−V) instantly.',
     queryTitle: 'Single-point query',
     featEnter: 'Open tool',
+    comingSoon: 'Coming soon',
     batchTitle: 'Batch query',
     plotTitle: '3D dust extinction maps',
     plotSub: 'Draw the 3D dust extinction map in several projections with ease.',
@@ -472,7 +475,7 @@ export const STRINGS = {
         items: [
           { name: 'Gallery · 12 figures with captions', fmt: 'WEB', open: 'gallery' },
           { name: 'Open Superbubbles · Interactive Viewer', fmt: '3D', href: 'https://nadc.china-vo.org/data/dustmaps/OSBs' },
-          { name: 'Bubble Catcher Project DR1 · Interactive Viewer', fmt: '3D', href: 'https://nadc.china-vo.org/data/dustmaps/BCP/3d-bubbles-viewer' },
+          { name: 'Bubble Catcher Project DR1 · Interactive Viewer', fmt: '3D', pending: true },
           { name: 'Dust fly-through video · 1080p, 60 s', fmt: 'MP4', size: '≈97 MB', open: 'video' },
           { name: 'NADC resources page', fmt: 'WEB', href: NADC_RESOURCES_URL },
         ],

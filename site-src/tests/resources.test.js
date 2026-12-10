@@ -7,14 +7,16 @@ import { STRINGS } from '../src/i18n/strings.js';
 import { ToolsProvider } from '../src/state/ToolsContext.jsx';
 
 describe('figure resources', () => {
-  it.each(['zh', 'en'])('links to both viewers and opens video playback in a modal in %s', (lang) => {
+  it.each(['zh', 'en'])('links the OSB viewer, shows the BCP DR1 viewer as pending, opens video in a modal in %s', (lang) => {
     const html = renderToStaticMarkup(
       createElement(LangProvider, { initialLang: lang },
         createElement(ToolsProvider, null, createElement(ResourcesBand))),
     );
-    for (const path of ['OSBs', 'BCP/3d-bubbles-viewer']) {
-      expect(html).toContain(`href="https://nadc.china-vo.org/data/dustmaps/${path}" target="_blank" rel="noopener noreferrer"`);
-    }
+    expect(html).toContain('href="https://nadc.china-vo.org/data/dustmaps/OSBs" target="_blank" rel="noopener noreferrer"');
+    // 待上线: no link to the DR1 viewer on the main site
+    expect(html).not.toContain('3d-bubbles-viewer');
+    expect(html).toContain(`res-item--pending" aria-disabled="true">`);
+    expect(html).toContain(STRINGS[lang].comingSoon);
     for (const name of lang === 'zh'
       ? ['开放超泡交互式展示', '空泡捕手计划DR1交互式展示']
       : ['Open Superbubbles · Interactive Viewer', 'Bubble Catcher Project DR1 · Interactive Viewer']) {
@@ -27,5 +29,18 @@ describe('figure resources', () => {
     expect(html).not.toContain('<video');
     expect(html).not.toContain('dust-flythrough.mp4');
     expect(html).toContain(STRINGS[lang].resources[2].items[0].name);
+  });
+});
+
+describe('bubble plotter (03)', () => {
+  it.each(['zh', 'en'])('is shown as pending and cannot be opened in %s', async (lang) => {
+    const { BcpSection } = await import('../src/components/ShowcaseSections.jsx');
+    const html = renderToStaticMarkup(
+      createElement(LangProvider, { initialLang: lang },
+        createElement(ToolsProvider, null, createElement(BcpSection))),
+    );
+    expect(html).toMatch(/<button[^>]*disabled[^>]*>[^<]*<\/button>/);
+    expect(html).toContain(STRINGS[lang].comingSoon);
+    expect(html).not.toContain(STRINGS[lang].featEnter);
   });
 });

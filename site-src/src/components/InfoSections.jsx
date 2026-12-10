@@ -95,6 +95,21 @@ function CitedBy() {
 /** One resource row: an external link (`href`) or a button opening a modal (`open`). */
 function ResourceItem({ item }) {
   const { openModal } = useTools();
+  const { t } = useLang();
+  if (item.pending) {
+    // not live yet: shown greyed out, no link
+    return (
+      <li>
+        <div className="res-item res-item--pending" aria-disabled="true">
+          <span className="res-item__main">
+            <span className="res-item__name">{item.name}</span>
+            <span className="res-item__fmt">{item.fmt}</span>
+          </span>
+          <span className="res-item__meta">{t.comingSoon}</span>
+        </div>
+      </li>
+    );
+  }
   const body = (
     <>
       <span className="res-item__main">
