@@ -267,6 +267,15 @@ textarea {
   background: rgba(255, 255, 255, 0.06);
 }
 
+.pill-link--pending,
+.pill-link--pending:hover {
+  cursor: default;
+  transform: none;
+  opacity: 0.5;
+  border-color: rgba(255, 255, 255, 0.3);
+  background: transparent;
+}
+
 /* ---------- form fields ---------- */
 
 .field-label {

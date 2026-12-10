@@ -143,12 +143,16 @@ describe('copy & content', () => {
       expect(Object.keys(STRINGS[lang]).sort()).toEqual(Object.keys(STRINGS.zh).sort());
     }
   });
-  it('resource rows are real links, site files or open a reading modal', () => {
-    const modals = new Set(['reddening', 'docs', 'gallery']);
+  it('resource rows are real links, site files, open a reading modal or are marked pending', () => {
+    const modals = new Set(['reddening', 'docs', 'gallery', 'video']);
     for (const lang of ['zh', 'en']) {
       expect(STRINGS[lang].resources).toHaveLength(3);
       for (const r of STRINGS[lang].resources) {
         for (const item of r.items) {
+          if (item.pending) {
+            expect([item.href, item.open, item.download].filter(Boolean), `${lang} ${item.name}`).toHaveLength(0);
+            continue;
+          }
           expect([item.href, item.open, item.download].filter(Boolean), `${lang} ${item.name}`).toHaveLength(1);
           if (item.href) expect(item.href).toMatch(/^https:\/\//);
           else if (item.download) expect(existsSync(new URL(`../public/${item.download}`, import.meta.url))).toBe(true);

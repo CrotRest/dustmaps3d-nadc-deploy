@@ -375,6 +375,11 @@
   color: var(--ink);
 }
 
+.res-item--pending {
+  cursor: default;
+  opacity: 0.55;
+}
+
 .res-item__main {
   display: flex;
   align-items: center;
