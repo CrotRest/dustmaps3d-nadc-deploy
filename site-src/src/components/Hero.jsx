@@ -65,6 +65,11 @@ export default function Hero() {
     <>
       <section className="hero">
         <div className="hero__body">
+          <a className="hero__news" href="#papers">
+            <span className="hero__news-tag">Nature · {t.heroNews}</span>
+            <span className="hero__news-text">{t.heroNewsText}</span>
+            <span aria-hidden="true">→</span>
+          </a>
           <h1 className="hero__title">{t.heroTitle}</h1>
           <p className="hero__cite">
             {t.heroCitePre} ·{' '}

@@ -14,6 +14,45 @@ export const ZHANG2024_URL = 'https://iopscience.iop.org/article/10.3847/1538-43
 export const ZHANG2023_URL = 'https://iopscience.iop.org/article/10.3847/1538-4365/ac9dfa';
 export const NADC_RESOURCES_URL = 'https://nadc.china-vo.org/data/dustmaps/resources/20250922115110';
 
+/**
+ * The group's papers built on this map, newest first. Nature is not open access,
+ * so its main link is the free-to-read SharedIt link; the DOI stays alongside.
+ */
+export const PAPERS = [
+  {
+    id: 'nature2026',
+    role: 'science',
+    journal: 'Nature',
+    year: 2026,
+    title: 'Superbubble breakout shapes the Milky Way and the Radcliffe Wave',
+    authors: 'Wang, T., Yuan, H., Chen, B., et al.',
+    ref: 'Nature 660, 362–367',
+    doi: '10.1038/s41586-026-11364-z',
+    readUrl: 'https://rdcu.be/vTRfgMtCwFia',
+    featured: true,
+  },
+  {
+    id: 'apjs280-16',
+    role: 'clouds',
+    journal: 'ApJS',
+    year: 2025,
+    title: 'A Comprehensive All-sky Catalog of 3345 Molecular Clouds from Three-dimensional Dust Extinction',
+    authors: 'Wang, T., Yuan, H., Chen, B., et al.',
+    ref: 'ApJS 280, 16',
+    doi: '10.3847/1538-4365/aded89',
+  },
+  {
+    id: 'apjs280-15',
+    role: 'map',
+    journal: 'ApJS',
+    year: 2025,
+    title: 'An All-sky 3D Dust Map Based on Gaia and LAMOST',
+    authors: 'Wang, T., Yuan, H., Chen, B., et al.',
+    ref: 'ApJS 280, 15',
+    doi: '10.3847/1538-4365/adea39',
+  },
+];
+
 export const PIP_COMMAND = 'pip install dustmaps3d';
 
 export const CODE_SNIPPET = `from dustmaps3d import dustmaps3d

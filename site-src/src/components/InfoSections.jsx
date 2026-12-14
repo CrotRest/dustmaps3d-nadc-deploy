@@ -7,6 +7,7 @@ import {
   CITATION_TAIL,
   CITED_BY_URL,
   CODE_SNIPPET,
+  PAPERS,
   PIP_COMMAND,
 } from '../data/content.js';
 import CopyButton from './ui/CopyButton.jsx';
@@ -74,8 +75,51 @@ export function CiteSection() {
         </p>
         <pre className="cite__bib">{BIBTEX}</pre>
       </div>
+      <Papers />
       <CitedBy />
     </section>
+  );
+}
+
+/** The group's papers built on the map; the Nature one is set apart with a gold rule and a free-to-read link. */
+function Papers() {
+  const { t } = useLang();
+  return (
+    <div className="papers" id="papers">
+      <h3 className="cited__title">{t.papersTitle}</h3>
+      <p className="papers__sub">{t.papersSub}</p>
+      <ul className="papers__list">
+        {PAPERS.map((p) => {
+          const doiUrl = `https://doi.org/${p.doi}`;
+          return (
+            <li key={p.id} className={`paper${p.featured ? ' paper--featured' : ''}`}>
+              <div className="paper__meta">
+                <span className="paper__journal">{p.journal}</span>
+                <span className="paper__year">{p.year}</span>
+                {p.featured && <span className="paper__new">{t.paperNew}</span>}
+                <span className="paper__role">{t.paperRoles[p.role]}</span>
+              </div>
+              <a className="paper__title" href={p.readUrl || doiUrl} target="_blank" rel="noopener noreferrer">
+                {p.title}
+              </a>
+              <div className="paper__authors">
+                {p.authors} · <em>{p.ref}</em>
+              </div>
+              <div className="paper__links">
+                {p.readUrl && (
+                  <a className="paper__read" href={p.readUrl} target="_blank" rel="noopener noreferrer">
+                    {t.paperRead} ↗
+                  </a>
+                )}
+                <a className="paper__doi" href={doiUrl} target="_blank" rel="noopener noreferrer">
+                  doi:{p.doi}
+                </a>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
