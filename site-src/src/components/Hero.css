@@ -16,60 +16,66 @@
 
 .hero__news {
   display: inline-flex;
-  align-items: center;
-  gap: 10px;
+  align-items: stretch;
   max-width: 100%;
-  margin: 0 0 22px;
-  padding: 5px 14px 5px 5px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 195, 90, 0.35);
-  background: rgba(8, 9, 18, 0.5);
-  backdrop-filter: var(--glass);
-  -webkit-backdrop-filter: var(--glass);
-  color: var(--text);
-  font-size: 13px;
+  margin: 0 0 24px;
+  background: var(--block);
+  color: var(--ink);
+  font-size: 14px;
   animation: fadeUp 0.6s var(--ease-out) both;
-  transition: border-color 0.2s, background 0.2s;
+  transition: background 0.12s, color 0.12s;
 }
 
 .hero__news:hover {
-  border-color: rgba(255, 195, 90, 0.75);
-  background: rgba(255, 195, 90, 0.08);
+  background: var(--paper);
+  color: var(--on-accent);
 }
 
 .hero__news-tag {
   flex: none;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: rgba(255, 195, 90, 0.16);
-  color: var(--gold);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 5px 12px 7px;
+  background: var(--gold);
+  color: var(--on-accent);
+  font-family: var(--font-label);
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  font-weight: 600;
 }
 
 .hero__news-text {
+  align-self: center;
+  padding-left: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.hero__news-arrow {
+  align-self: center;
+  padding: 0 14px 0 12px;
+}
+
 .hero__title {
-  font-weight: 200;
-  font-size: clamp(34px, 4.3vw, 58px);
-  line-height: 1.28;
-  letter-spacing: var(--track-title);
+  font-family: var(--font-headline);
+  font-weight: 900;
+  font-size: clamp(56px, 7.4vw, 106px);
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
   margin: 0 0 24px;
   color: var(--ink);
   white-space: pre-line;
-  text-shadow: 0 2px 30px rgba(3, 4, 11, 0.6);
+  text-wrap: balance;
+  filter: drop-shadow(0 2px 30px rgba(3, 4, 11, 0.6)); /* text-shadow would grey the line above */
   animation-delay: 0.05s;
 }
 
 .hero__cite {
-  font-size: 13px;
-  color: var(--faint);
-  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--muted);
   margin: 0 0 30px;
   animation-delay: 0.18s;
 }
@@ -83,48 +89,37 @@
 .hero__ctas {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  align-items: center;
+  gap: 8px 34px;
   animation-delay: 0.24s;
 }
 
 .hero__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 13px 26px;
-  border-radius: 999px;
-  font-weight: 400;
-  font-size: 15px;
-  letter-spacing: var(--track-ui);
-  line-height: normal;
+  font: 900 23px/1 var(--font-headline);
+  letter-spacing: 0.01em;
+  padding: 13px 0 14px;
   cursor: pointer;
+  transition: background 0.12s, color 0.12s;
 }
 
+/* one solid block for the main way in; the others are words alone */
 .hero__cta--primary {
-  border: 0;
-  background: var(--accent-fill);
+  padding: 13px 20px 14px;
+  background: var(--paper);
   color: var(--on-accent);
-  box-shadow: 0 0 30px rgba(255, 255, 255, 0.12);
-  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
 }
 
 .hero__cta--primary:hover {
-  background: var(--accent-fill-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 0 36px rgba(255, 255, 255, 0.28);
+  background: var(--paper-hover);
 }
 
 .hero__cta--ghost {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.45);
   color: var(--ink);
-  transition: transform 0.15s, border-color 0.15s, background 0.15s;
+  text-shadow: 0 1px 14px rgba(3, 4, 11, 0.85);
 }
 
 .hero__cta--ghost:hover {
-  border-color: #fff;
-  background: rgba(255, 255, 255, 0.06);
-  transform: translateY(-2px);
+  color: var(--gold);
 }
 
 .hero__stats {
@@ -136,14 +131,17 @@
 }
 
 .hero__stat-value {
-  font-size: 26px;
-  font-weight: 200;
+  font-family: var(--font-headline);
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 900;
   color: var(--ink);
-  letter-spacing: 0.04em;
 }
 
 .hero__stat-unit {
-  font-size: 14px;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 15px;
 }
 
 /* arcminute prime: same size as the number so it sits at its top right */
@@ -152,16 +150,15 @@
 }
 
 .hero__stat-label {
-  font-size: 12.5px;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 6px;
 }
 
 .hero__stat-divider {
   width: 1px;
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--paper);
 }
 
 /* ---------- partner logos ---------- */
@@ -175,10 +172,11 @@
 
 .logos__label {
   font-weight: 400;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   font-size: 11px;
-  color: var(--faint);
+  color: var(--muted);
+  text-shadow: 0 0 3px #03040b, 0 0 10px rgba(3, 4, 11, 0.9);
   white-space: nowrap;
   flex: 0 0 auto;
 }
@@ -193,7 +191,6 @@
 .logos__item {
   flex: 0 0 auto;
   padding: 8px 14px;
-  border-radius: 6px;
   background: rgba(244, 244, 247, 0);
   transition: background 0.35s ease;
   cursor: pointer;
@@ -210,7 +207,7 @@
 
 /* hover: the logo in its own colours, on a light plate so the dark one (NADC) still shows */
 .logos__item:hover {
-  background: rgba(244, 244, 247, 0.94);
+  background: var(--paper);
 }
 
 .logos__item:hover img {
@@ -224,18 +221,28 @@
   }
 
   .hero__title {
-    font-size: clamp(26px, 7.4vw, 34px);
-    letter-spacing: 0.08em;
+    font-size: clamp(42px, 14.4vw, 84px);
+  }
+
+  .hero__ctas {
+    gap: 6px 26px;
   }
 
   .hero__cta {
-    padding: 12px 20px;
-    font-size: 14.5px;
+    font-size: 21px;
   }
 
+  /* three equal parts: the last one never wraps below the others */
   .hero__stats {
-    gap: 22px;
+    display: grid;
+    grid-template-columns: auto 1px auto 1px auto;
+    justify-content: start;
+    gap: 14px;
     margin-top: 30px;
+  }
+
+  .hero__stat-value {
+    font-size: clamp(26px, 8.2vw, 34px);
   }
 
   .logos {
@@ -251,10 +258,6 @@
 
 @media (max-width: 380px) {
   .hero__stats {
-    gap: 16px;
-  }
-
-  .hero__stat-value {
-    font-size: 21px;
+    gap: 10px;
   }
 }

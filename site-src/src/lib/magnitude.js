@@ -32,6 +32,6 @@ export function distanceRows(dPc) {
     ['d (kpc)', fmt(dPc / 1000, 6)],
     ['d (ly)', fmt(dPc * LY_PER_PC, 3)],
     ['ϖ (mas)', fmt(1000 / dPc, 6)],
-    ['μ = 5 log₁₀(d / 10 pc)', fmt(distanceModulus(dPc), 4)],
+    ['μ = 5 log_{10}(d / 10 pc)', fmt(distanceModulus(dPc), 4)],
   ].map(([k, v]) => ({ k, v }));
 }

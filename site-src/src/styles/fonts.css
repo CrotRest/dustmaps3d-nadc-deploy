@@ -1,0 +1,88 @@
+/* Type, after the cover of Nature, 10 December 2026: a heavy condensed grotesque for the
+   headlines, a bookish serif for everything one reads. The Chinese faces are the
+   counterparts of the Latin ones and made for this site (see scripts/build-headline-font.py):
+   "Dust Headline" for titles, "Dust Text" for reading. */
+@font-face {
+  font-family: 'Dust Headline';
+  src: url('../assets/fonts/dust-headline.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Dust Label';
+  src: url('../assets/fonts/dust-label.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+/* six letters, for the word “nature” only: see .nature in base.css */
+@font-face {
+  font-family: 'Dust Masthead';
+  src: url('../assets/fonts/dust-masthead.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Dust Text';
+  src: url('../assets/fonts/dust-text.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Dust Text';
+  src: url('../assets/fonts/dust-text-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* Newsreader's 500 is the text weight: its stems are as thick as Dust Text's. It runs small next to Chinese characters, hence the size-adjust. In Chinese text it
+   sets only letters and digits, so that “ ” — … · keep their full-width Chinese forms. */
+@font-face {
+  font-family: 'Newsreader Latin';
+  src: url('../assets/fonts/newsreader-latin-500-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 107%;
+  ascent-override: 98%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+  unicode-range: U+0020-007E, U+00A0-00B6, U+00B8-00FF;
+}
+@font-face {
+  font-family: 'Newsreader Latin';
+  src: url('../assets/fonts/newsreader-latin-500-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  size-adjust: 107%;
+  ascent-override: 98%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+  unicode-range: U+0020-007E, U+00A0-00B6, U+00B8-00FF;
+}
+@font-face {
+  font-family: 'Newsreader Latin';
+  src: url('../assets/fonts/newsreader-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  size-adjust: 107%;
+  ascent-override: 98%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+  unicode-range: U+0020-007E, U+00A0-00B6, U+00B8-00FF;
+}
+
+/* English pages take the punctuation from Newsreader too */
+@font-face {
+  font-family: 'Newsreader Punctuation';
+  src: url('../assets/fonts/newsreader-latin-500-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 107%;
+  ascent-override: 98%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+  unicode-range: U+00B7, U+2013-2014, U+2018-201D, U+2026;
+}

@@ -3,8 +3,6 @@
   inset: 0;
   z-index: 90;
   background: rgba(2, 3, 10, 0.66);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -19,10 +17,8 @@
   width: 100%;
   max-width: 1180px;
   margin: auto;
-  background: var(--surface-solid);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 8px;
-  box-shadow: 0 40px 120px -30px rgba(0, 0, 0, 0.8), 0 0 80px -40px rgba(255, 255, 255, 0.11);
+  background: var(--block);
+  border-top: var(--rule-strong);
   animation: modalIn 0.3s var(--ease-out) both;
   /* clip (not hidden) so the header can stick while the overlay scrolls */
   overflow: clip;
@@ -56,10 +52,8 @@
   gap: 12px;
   flex: 0 0 auto;
   padding: 12px 20px;
-  background: rgba(12, 13, 34, 0.92);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line-mid);
+  background: var(--block);
+  border-bottom: var(--rule);
 }
 
 .modal__heading {
@@ -71,60 +65,63 @@
 
 .modal__dot {
   flex: 0 0 auto;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18), 0 0 12px rgba(255, 255, 255, 0.7);
+  width: 14px;
+  height: 14px;
+  background: var(--paper);
 }
 
 .modal__title {
+  font-family: var(--font-headline);
+  font-weight: 900;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  font-size: 24px;
+  line-height: 1;
   margin: 0;
-  font-size: 15px;
-  font-weight: 500;
   color: var(--ink);
-  letter-spacing: -0.01em;
+}
+
+.modal__pkg {
+  text-transform: none;
 }
 
 .modal__actions {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 10px;
 }
 
 .modal__help {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   gap: 8px;
   height: 34px;
   padding: 0 8px 0 14px;
-  border-radius: 999px;
-  border: 1px solid var(--input-line);
-  background: var(--field);
-  color: var(--text);
-  font: inherit;
-  font-size: 13px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 900 16px/1 var(--font-headline);
+  letter-spacing: 0.01em;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background 0.12s, color 0.12s;
 }
 
 .modal__help:hover,
 .modal__help.is-open {
-  background: var(--seg-bg);
-  color: var(--ink);
-  border-color: rgba(255, 255, 255, 0.45);
+  color: var(--gold);
 }
 
 .modal__help-icon {
   width: 20px;
   height: 20px;
-  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  font-weight: 600;
-  background: var(--accent-fill);
+  font-weight: 700;
+  background: var(--paper);
   color: var(--on-accent);
 }
 
@@ -132,23 +129,18 @@
   flex: 0 0 auto;
   width: 34px;
   height: 34px;
-  border-radius: 4px;
-  border: 1px solid var(--input-line);
-  background: var(--field);
-  color: var(--text);
-  font-size: 19px;
-  line-height: 1;
+  border: 0;
+  background: none;
+  color: var(--ink);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background 0.12s, color 0.12s;
 }
 
 .modal__close:hover {
-  background: var(--seg-bg);
-  color: var(--ink);
-  border-color: rgba(255, 255, 255, 0.45);
+  color: var(--gold);
 }
 
 .modal__body {
@@ -160,7 +152,6 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   margin-bottom: 16px;
-  border-radius: 4px;
   background: #000;
 }
 
@@ -180,20 +171,18 @@
   width: min(580px, calc(100% - 32px));
   max-height: calc(100% - 78px);
   overflow: auto;
-  background: rgb(18, 19, 40);
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  border-radius: 6px;
-  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.85);
+  background: var(--block-3);
+  border-top: var(--rule);
   padding: 18px 20px;
   animation: fadeIn 0.15s ease both;
 }
 
 .howto__heading {
   font-size: 11.5px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   color: var(--accent);
-  font-weight: 500;
+  font-weight: 700;
   margin-bottom: 9px;
 }
 
@@ -222,11 +211,10 @@
   flex: 0 0 auto;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
   background: var(--accent-fill);
   color: var(--on-accent);
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -241,21 +229,21 @@
 
 .howto__text strong {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .howto__caveats {
   margin-top: 15px;
   padding-top: 13px;
-  border-top: 1px dashed rgba(255, 255, 255, 0.28);
+  border-top: var(--rule);
 }
 
 .howto__caveat-heading {
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--faint);
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.01em;
   margin-bottom: 7px;
 }
 
@@ -281,7 +269,7 @@
     max-width: none;
     min-height: 100%;
     margin: 0;
-    border-radius: 0;
+    border-width: 0;
     animation-name: fadeIn;
   }
 
@@ -294,13 +282,20 @@
   }
 
   .modal__help {
+    height: 40px;
     padding: 0 6px 0 10px;
-    font-size: 12.5px;
+    font-size: 15px;
+  }
+
+  .modal__close {
+    width: 40px;
+    height: 40px;
   }
 
   .howto {
     position: fixed;
-    top: 60px;
+    top: 65px;
+    border-top: 0; /* the header's own line is right above */
     right: var(--gutter);
     width: calc(100% - 2 * var(--gutter));
     max-height: calc(100dvh - 76px);
@@ -309,5 +304,11 @@
 
   .howto__intro {
     font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal__title {
+    font-size: 20px;
   }
 }

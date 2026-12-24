@@ -11,10 +11,10 @@
 .ref-doc__h2 {
   margin: 34px 0 10px;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--rule);
   font-size: 18px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   color: var(--ink);
 }
 
@@ -25,8 +25,8 @@
 .ref-doc__h3 {
   margin: 22px 0 6px;
   font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   color: var(--ink);
 }
 
@@ -46,15 +46,14 @@
 .ref-doc__note {
   margin: 4px 0 16px;
   padding: 12px 16px;
-  border-left: 2px solid var(--hair-strong);
-  background: var(--wash);
+  background: var(--block-2);
   font-size: 13.5px;
   color: var(--muted);
 }
 
 .ref-doc__note-title {
   font-size: 11.5px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.01em;
   color: var(--ink);
   margin-bottom: 4px;
 }
@@ -65,9 +64,7 @@
   font-family: var(--font-mono);
   font-size: 14px;
   color: var(--ink);
-  background: var(--wash);
-  border: 1px solid var(--line-mid);
-  border-radius: 4px;
+  background: var(--block-2);
   overflow-x: auto;
   white-space: nowrap;
 }
@@ -81,9 +78,7 @@
 .ref-doc__code {
   position: relative;
   margin: 4px 0 16px;
-  border: 1px solid var(--line-mid);
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--block-2);
 }
 
 .ref-doc__code pre {
@@ -116,15 +111,16 @@
 .ref-doc__table th,
 .ref-doc__table td {
   padding: 8px 12px;
-  border-bottom: 1px solid var(--line-mid);
+  border-bottom: var(--rule-fine);
   text-align: left;
   vertical-align: top;
 }
 
 .ref-doc__table th {
-  font-weight: 500;
-  color: var(--faint);
+  font-weight: 700;
+  color: var(--ink);
   font-size: 12px;
+  border-bottom: var(--rule);
 }
 
 .ref-doc__table td:first-child {
@@ -139,20 +135,20 @@
   font: inherit;
   color: var(--ink);
   text-decoration: none;
-  border-bottom: 1px solid var(--hair-strong);
+  border-bottom: 1px solid var(--paper);
   cursor: pointer;
 }
 
 .rich-link:hover {
-  border-bottom-color: var(--ink);
+  border-bottom-color: var(--gold);
+  color: var(--gold);
 }
 
 .rich-code {
   font-family: var(--font-mono);
   font-size: 0.88em;
   padding: 1px 5px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--block-3);
   color: var(--ink);
 }
 
@@ -161,9 +157,7 @@
 .toolbox {
   margin: 8px 0 22px;
   padding: 18px 20px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 4px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  background: var(--block-2);
   line-height: 1.5;
 }
 
@@ -179,9 +173,9 @@
 .toolbox__title {
   margin: 0;
   font-size: 14.5px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--ink);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
 }
 
 .toolbox__groups {
@@ -193,7 +187,7 @@
 
 .toolbox__sys {
   font-size: 11px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   color: var(--faint);
   margin-bottom: 6px;
@@ -208,23 +202,21 @@
 .toolbox__chip {
   min-width: 34px;
   padding: 4px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--input-line);
-  background: transparent;
-  color: var(--text);
+  border: 0;
+  background: var(--block-3);
+  color: var(--ink);
   font-family: var(--font-mono);
   font-size: 12px;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background 0.12s, color 0.12s;
 }
 
 .toolbox__chip:hover {
-  border-color: rgba(255, 255, 255, 0.45);
+  background: #3d3f4e;
 }
 
 .toolbox__chip.is-on {
-  background: var(--accent-fill);
-  border-color: var(--accent-fill);
+  background: var(--paper);
   color: var(--on-accent);
 }
 
@@ -244,14 +236,14 @@
 .toolbox__label {
   font-size: 12px;
   color: var(--text);
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .toolbox__picked {
   display: block;
   padding: 8px 10px;
-  border: 1px solid var(--input-line);
-  border-radius: 4px;
+  background: var(--block-3);
+  border-bottom: var(--rule);
   font-family: var(--font-mono);
   font-size: 13px;
   color: var(--ink);
@@ -281,7 +273,7 @@
 
 .toolbox__values b {
   color: var(--gold);
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .toolbox__cite {
@@ -322,7 +314,6 @@
 .gallery__plate {
   display: block;
   padding: 10px;
-  border-radius: 4px;
   background: #ffffff;
 }
 
@@ -344,12 +335,12 @@
   font-size: 11.5px;
   color: var(--text);
   text-decoration: none;
-  border-bottom: 1px solid var(--hair);
+  border-bottom: 1px solid var(--paper);
 }
 
 .gallery__download:hover {
-  color: var(--ink);
-  border-bottom-color: var(--hair-strong);
+  border-bottom-color: var(--gold);
+  color: var(--gold);
 }
 
 @media (max-width: 760px) {
@@ -378,7 +369,7 @@
     max-width: none;
     column-count: 3;
     column-gap: 30px;
-    column-rule: 1px solid var(--line-soft);
+    column-rule: var(--rule-fine);
     font-size: 13px;
     line-height: 1.62;
   }

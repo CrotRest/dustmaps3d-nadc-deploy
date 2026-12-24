@@ -1,4 +1,4 @@
-/** Pill-style segmented control (single choice). */
+/** Segmented control (single choice). */
 export default function Segmented({ options, value, onChange, className = '', label }) {
   return (
     <div className={`seg ${className}`} role="group" aria-label={label}>

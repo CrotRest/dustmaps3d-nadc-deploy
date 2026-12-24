@@ -72,7 +72,6 @@ function FileBatch() {
         </label>
         <span className="batch-file__name">{file ? `${file.name} · ${fileSize(file.size)}` : t.batchFileEmpty}</span>
         <Segmented
-          className="seg--sm"
           label={t.batchOutFormat}
           value={b.fileFormat}
           onChange={(fileFormat) => update('batch', { fileFormat })}

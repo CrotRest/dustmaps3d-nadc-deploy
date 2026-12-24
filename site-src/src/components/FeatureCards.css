@@ -4,7 +4,7 @@
 }
 
 .features__list {
-  border-top: 1px solid var(--hair);
+  border-top: var(--rule-strong);
 }
 
 .feature-row {
@@ -18,7 +18,7 @@
   padding: 26px 6px;
   margin: 0;
   border: 0;
-  border-bottom: 1px solid var(--hair);
+  border-bottom: var(--rule);
   background: none;
   font: inherit;
   text-align: left;
@@ -26,16 +26,16 @@
   cursor: pointer;
 }
 
-/* a brighter hairline draws in along the bottom edge on hover, or while the row's
-   demo is playing in the galaxy (touch screens take turns) */
+/* a stronger line draws in along the bottom edge on hover, or while the row's demo is
+   playing in the galaxy (touch screens take turns) */
 .feature-row::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
   bottom: -1px;
-  height: 1px;
-  background: var(--hair-strong);
+  height: 2px;
+  background: var(--paper);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.5s var(--ease-out);
@@ -48,26 +48,21 @@
 }
 
 .feature-row__title {
-  font-weight: 400;
-  font-size: 22px;
+  font-size: 24px;
+  font-weight: 700;
   letter-spacing: var(--track-title);
   color: var(--ink);
 }
 
 .feature-row__enter {
+  font: 900 18px/1 var(--font-headline);
+  letter-spacing: 0.01em;
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  font-size: 13px;
-  letter-spacing: 0.18em;
-  color: var(--text);
-  white-space: nowrap;
-  transition: color 0.3s;
-}
-
-.feature-row:hover .feature-row__enter,
-.feature-row.is-playing .feature-row__enter {
   color: var(--ink);
+  text-shadow: 0 0 3px #03040b, 0 0 12px rgba(3, 4, 11, 0.85);
+  white-space: nowrap;
 }
 
 .feature-row__arrow {

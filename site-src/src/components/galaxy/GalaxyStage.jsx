@@ -18,27 +18,50 @@ export default function GalaxyStage() {
   const { state } = useTools();
   const pausedRef = useRef(false);
   pausedRef.current = Boolean(state.modal);
-  const [failed, setFailed] = useState(false);
+  // 0: WebGPU, or WebGL 2 where there is none · 1: something broke, once more on WebGL 2 ·
+  // 2: that broke too, painted picture
+  const [attempt, setAttempt] = useState(0);
+  const failed = attempt === 2;
 
   useEffect(() => {
     // three.js is loaded on demand so the page text paints first
+    if (failed) return undefined;
     let engine = null;
     let cancelled = false;
     const canvas = glRef.current;
+    const next = () => !cancelled && setAttempt(attempt + 1); // this run's cleanup disposes the engine
     const onLost = (e) => {
       e.preventDefault();
-      setFailed(true);
+      next();
     };
     import('./engine.js')
       .then(({ createGalaxyEngine }) => {
-        if (cancelled) return;
-        engine = createGalaxyEngine({ canvas, mapCanvas: mapRef.current, hudCanvas: hudRef.current, reduced: reducedRef.current });
+        if (cancelled) return null;
+        return createGalaxyEngine({
+          canvas,
+          mapCanvas: mapRef.current,
+          hudCanvas: hudRef.current,
+          reduced: reducedRef.current,
+          webgl: attempt === 1,
+          onLost: next,
+        });
+      })
+      .then((built) => {
+        if (!built) return;
+        if (cancelled) {
+          built.dispose();
+          return;
+        }
+        engine = built;
+        engine.setReduced(reducedRef.current);
         engine.setPaused(pausedRef.current);
         engineRef.current = engine;
+        if (import.meta.env.DEV) window.__galaxy = engine;
         canvas.addEventListener('webglcontextlost', onLost);
       })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
+      .catch((err) => {
+        if (import.meta.env.DEV) console.error(err);
+        next();
       });
     return () => {
       cancelled = true;
@@ -46,7 +69,7 @@ export default function GalaxyStage() {
       engine?.dispose();
       engineRef.current = null;
     };
-  }, []);
+  }, [attempt, failed]);
 
   useEffect(() => {
     engineRef.current?.setReduced(reduced);
@@ -59,10 +82,11 @@ export default function GalaxyStage() {
 
   return (
     <div className={`galaxy-stage${failed ? ' galaxy-stage--fallback' : ''}`} aria-hidden="true">
-      <canvas ref={glRef} className="galaxy-stage__gl" />
-      <canvas ref={mapRef} className="galaxy-stage__map" />
+      {/* a canvas keeps its first kind of context for life, so a new attempt needs new ones */}
+      <canvas key={`gl${attempt}`} ref={glRef} className="galaxy-stage__gl" />
+      <canvas key={`map${attempt}`} ref={mapRef} className="galaxy-stage__map" />
       <div className="galaxy-stage__scrim" />
-      <canvas ref={hudRef} className="galaxy-stage__hud" />
+      <canvas key={`hud${attempt}`} ref={hudRef} className="galaxy-stage__hud" />
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { R_SUN, galDir, sunFrame } from './model.js';
 
 export const ANCHORS = ['features', 'sky-map', 'bcp', 'reddening', 'tools-box', 'package', 'cite'];
 
-const smooth = (e0, e1, x) => {
+export const smooth = (e0, e1, x) => {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
   return t * t * (3 - 2 * t);
 };
@@ -66,6 +66,8 @@ function orbitCam(dist, elevDeg, azDeg) {
   return [dist * Math.cos(e) * Math.cos(a), dist * Math.sin(e), dist * Math.cos(e) * Math.sin(a)];
 }
 
+// `read` keeps the page's text legible: the picture's brightness at the left edge, and
+// between which screen positions (0 … 1) it returns to full. Phones dim it all over.
 const SHOTS = [
   // 0 · hero: the whole galaxy, oblique like a classic spiral portrait
   (t, m) => ({
@@ -75,6 +77,7 @@ const SHOTS = [
     fov: 38,
     shift: [lerp(0.36, 0, m), lerp(-0.02, -0.34, m)],
     bright: 1,
+    read: [lerp(0.62, 0.5, m), lerp(0.2, 2, m), lerp(0.58, 3, m)],
   }),
   // 1 · features: dive to the Sun's neighbourhood
   (t, m, f) => ({
@@ -82,8 +85,9 @@ const SHOTS = [
     target: f.sun,
     roll: 0,
     fov: lerp(46, 60, m),
-    shift: [lerp(0.54, 0.25, m), lerp(0.23, 0.6, m)],
-    bright: 1.2,
+    shift: [lerp(0.54, 0.25, m), lerp(0.23, 0.44, m)],
+    bright: 0.8,
+    read: [lerp(0.34, 0.4, m), lerp(0.4, 2, m), lerp(1.25, 3, m)],
   }),
   // 2 · all-sky map: stand at the Sun, sightline along the disk towards the Galactic
   // Centre; as the map's distance grows the camera flies ~6 kpc in along the disk
@@ -94,7 +98,8 @@ const SHOTS = [
     roll: 0,
     fov: lerp(64, 80, m),
     shift: [0, lerp(-0.12, -0.28, m)], // keeps the Galactic plane on the map's equator (see mollRect)
-    bright: 0.9,
+    bright: 0.55,
+    read: [lerp(0.8, 0.6, m), lerp(0.2, 2, m), lerp(0.5, 3, m)],
   }),
   // 3 · bubble plotter: pull back out of the plane
   (t, m, f) => ({
@@ -104,6 +109,7 @@ const SHOTS = [
     fov: 44,
     shift: [lerp(0.06, 0, m), lerp(0.02, 0.05, m)],
     bright: 1,
+    read: [lerp(0.36, 0.42, m), lerp(0.16, 2, m), lerp(0.5, 3, m)],
   }),
   // 4 · reddening: back at the Sun facing the Aquila Rift; once the HUD has locked on to a
   // star behind it, the camera zooms in (x.zoom 0 → 1) and the star dims and reddens.
@@ -118,6 +124,7 @@ const SHOTS = [
       fov: redFov(m, z),
       shift: [lerp(0.2, 0, m), lerp(0, -0.12, m)], // star right of the text column (phones: below it)
       bright: 0.95,
+      read: [lerp(0.7, 0.55, m), lerp(0.2, 2, m), lerp(0.5, 3, m)],
     };
   },
   // 5 · toolbox: back at the Sun, looking up at the sky towards Aquila (Altair) with the
@@ -131,6 +138,7 @@ const SHOTS = [
       fov: lerp(68, 88, m),
       shift: [0, 0],
       bright: 0.95,
+      read: [lerp(0.6, 0.5, m), lerp(0.2, 2, m), lerp(0.55, 3, m)],
     };
   },
   // 6 · package: lift off from the Sun and look back in over the solar neighbourhood
@@ -141,7 +149,8 @@ const SHOTS = [
     roll: lerp(-10, -6, m),
     fov: lerp(46, 58, m),
     shift: [lerp(0.42, 0, m), lerp(0.08, 0.36, m)],
-    bright: 0.85,
+    bright: 0.8,
+    read: [lerp(0.2, 0.3, m), lerp(0.5, 2, m), lerp(0.76, 3, m)],
   }),
   // 7 · cite: the galaxy recedes into a far spiral
   (t, m) => ({
@@ -151,6 +160,7 @@ const SHOTS = [
     fov: 38,
     shift: [lerp(0.52, 0.3, m), lerp(0.42, 0.5, m)],
     bright: 0.6,
+    read: [lerp(0.6, 0.45, m), lerp(0.4, 2, m), lerp(0.62, 3, m)],
   }),
   // 8 · bottom: gone, only the starfield remains
   (t, m) => ({
@@ -160,6 +170,7 @@ const SHOTS = [
     fov: 38,
     shift: [lerp(0.6, 0.35, m), lerp(0.55, 0.6, m)],
     bright: 0,
+    read: [1, 0, 1],
   }),
 ];
 
@@ -183,6 +194,7 @@ export function cameraAt(s, t, m, x = {}) {
     fov: lerp(A.fov, B.fov, k),
     shift: [lerp(A.shift[0], B.shift[0], k), lerp(A.shift[1], B.shift[1], k)],
     bright: lerp(A.bright, B.bright, k),
+    read: mixV(A.read, B.read),
     frame: f,
   };
 }
@@ -219,7 +231,7 @@ export function effectsAt(s) {
     wipe: s < 3 ? 1 - ramp(s, 2.58, 3.02) : ramp(s, 3.3, 3.72),
     ir: 1 - ramp(s, 3.7, 3.74),
     red: bump(s, 3.62, 3.92, 4.3, 4.55), // 04 · a star reddening behind the Aquila Rift
-    grid: bump(s, 4.62, 4.95, 5.3, 5.6), // 05 · sky graticules
+    grid: bump(s, 4.62, 4.95, 5.04, 5.18), // 05 · sky graticules
     band: bump(s, 1.5, 1.9, 2.3, 2.6) + bump(s, 3.5, 3.9, 5.35, 5.7), // naked-eye Milky Way while standing at the Sun
   };
 }

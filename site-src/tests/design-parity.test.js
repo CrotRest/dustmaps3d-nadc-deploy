@@ -1,12 +1,12 @@
 // Parity with the Claude Design mock-up: every expected value below was produced
 // by running the design's own logic (scripts/extract-design-golden.mjs). The design's
-// simulated model now only drives the galaxy HUD's demo numbers; the tools call the
+// simulated model (tests/mockModel.js) is no longer part of the site: the tools call the
 // backend (tests/backend-client.test.js).
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import golden from './fixtures/design-golden.json';
 import astropy from './fixtures/astropy-coords.json';
-import { createMockModel } from '../src/data/mockModel.js';
+import { createMockModel } from './mockModel.js';
 import { BIBTEX, CODE_SNIPPET } from '../src/data/content.js';
 import { cartFromLbd, eclToEq, eqToEcl, eqToGal, galToEq, lbdFromCart } from '../src/lib/coords.js';
 import { fmt, fmtDms, fmtHms } from '../src/lib/format.js';

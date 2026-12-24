@@ -63,8 +63,8 @@ function DustVideoPanel() {
   return (
     <>
       <video className="modal__video" src={DUST_VIDEO_URL} poster={dustVideoPoster} controls playsInline preload="none" aria-label={t.videoTitle} tabIndex={0} />
-      <a className="pill-link" href={DUST_VIDEO_URL} download>
-        ↓ {t.videoDownload} · MP4 · ≈97 MB
+      <a className="block-link" href={DUST_VIDEO_URL} download>
+        ↓ {t.videoDownload} · MP4 · 97 MB
       </a>
     </>
   );
@@ -155,7 +155,8 @@ export default function ToolModal() {
           <div className="modal__heading">
             <span className="modal__dot" aria-hidden="true" />
             <h2 id="modal-title" className="modal__title">
-              {title}
+              {/* a Python name keeps its case, also in a headline set in capitals */}
+              {title.split(/(dustmaps3d)/).map((s, i) => (i % 2 ? <span key={i} className="modal__pkg">{s}</span> : s))}
             </h2>
           </div>
           <div className="modal__actions">
@@ -174,7 +175,9 @@ export default function ToolModal() {
               </button>
             )}
             <button type="button" className="modal__close" aria-label={t.close} onClick={closeModal}>
-              ×
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <path d="M2 2l12 12M14 2L2 14" fill="none" stroke="currentColor" strokeWidth="2" />
+              </svg>
             </button>
           </div>
         </div>

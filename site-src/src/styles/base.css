@@ -5,35 +5,38 @@
   --text: #ececf1;
   --muted: #cfcfd7;
   --faint: #a5a5b0;
-  --placeholder: #7c7c88;
+  --placeholder: #a5a5b0;
   --accent: #ffffff;
-  --accent-hover: #ffffff;
-  --accent-fill: #f1f1f4;
-  --accent-fill-hover: #ffffff;
+  --accent-fill: #ffffff;
   --on-accent: #07080f;
   --gold: #ffc35a;
-  --wash: rgba(255, 255, 255, 0.035);
-  --seg-bg: rgba(255, 255, 255, 0.05);
-  --surface: rgba(8, 9, 18, 0.62);
-  --surface-solid: #0a0b14;
-  --field: rgba(255, 255, 255, 0.04);
-  --glass: blur(16px) saturate(130%);
-  --hair: rgba(255, 255, 255, 0.16);
-  --hair-strong: rgba(255, 255, 255, 0.55);
-  --line: rgba(255, 255, 255, 0.12);
-  --line-soft: rgba(255, 255, 255, 0.08);
-  --line-mid: rgba(255, 255, 255, 0.09);
-  --input-line: rgba(255, 255, 255, 0.16);
-  --danger: #ff8aa1;
-  --shadow-card: 0 10px 40px -18px rgba(0, 0, 0, 0.6);
-  --font-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  /* The picture is soft; what is printed on it is not: straight edges and opaque ink, like
+     the headline letters. An action is a solid white block or bare heavy words, never an
+     outline. A line is solid too, and never heavier than the strokes of the letters beside it
+     (Dust Text draws them 0.10 em wide, bold 0.14, Dust Label 0.12, Dust Headline 0.12-0.15). */
+  --paper: #ffffff;
+  --paper-hover: #d3d4dc;
+  --block: #07080f;
+  --block-2: #14151f;
+  --block-3: #252632;
+  --block-4: #3a3c4b;
+  --rule: 1px solid #ffffff;
+  --rule-strong: 2px solid #ffffff; /* beside bold 20 px and up only */
+  --rule-fine: 1px solid #63646f; /* inside dense tables */
+  --font-serif: 'Newsreader Latin', 'Dust Text', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  --font-headline: 'Dust Headline', 'Noto Sans SC', 'PingFang SC', 'Heiti SC', 'Microsoft YaHei', sans-serif;
+  /* the headline face for small sizes: nav, tags, star-map read-outs */
+  --font-label: 'Dust Label', 'Noto Sans SC', 'PingFang SC', 'Heiti SC', 'Microsoft YaHei', sans-serif;
   --font-sans: var(--font-serif);
-  --font-mono: 'IBM Plex Mono', monospace;
-  --track-title: 0.14em;
-  --track-ui: 0.06em;
+  --font-mono: 'IBM Plex Mono', 'Dust Text', monospace; /* code and tables of numbers only */
+  --track-title: 0.01em;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --gutter: 24px;
   --nav-h: 64px;
+}
+
+html:lang(en) {
+  --font-serif: 'Newsreader Latin', 'Newsreader Punctuation', 'Dust Text', 'Noto Serif SC', 'Songti SC', serif;
 }
 
 html,
@@ -76,7 +79,7 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
@@ -113,31 +116,47 @@ textarea {
 /* ---------- shared type ---------- */
 
 .kicker {
-  font-size: 12.5px;
-  letter-spacing: 0.32em;
-  color: var(--muted);
-  font-weight: 400;
+  font-family: var(--font-headline);
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  font-weight: 900;
   text-transform: uppercase;
   margin-bottom: 10px;
 }
 
+/* heavy, narrow, stacked tight, straight on the picture */
 .section-title {
-  font-weight: 300;
-  font-size: 34px;
-  line-height: 1.3;
-  letter-spacing: var(--track-title);
+  font-family: var(--font-headline);
+  font-weight: 900;
+  font-size: clamp(44px, 4.3vw, 62px);
+  line-height: 1.04;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-wrap: balance;
+  white-space: pre-line;
   margin: 0;
   color: var(--ink);
 }
 
+/* the journal's name, in the manner of its masthead */
+.nature {
+  font-family: 'Dust Masthead', var(--font-serif);
+  font-weight: 900;
+  font-size: 1.42em;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: lowercase;
+}
+
 .section-sub {
-  color: var(--text);
+  color: var(--ink);
   margin: 14px 0 0;
-  font-size: 15.5px;
+  font-size: 17.5px;
   font-weight: 400;
-  line-height: 1.8;
-  letter-spacing: 0.03em;
-  text-shadow: 0 1px 14px rgba(3, 4, 11, 0.85);
+  line-height: 1.62;
+  filter: drop-shadow(0 1px 14px rgba(3, 4, 11, 0.85));
 }
 
 .section-head {
@@ -152,27 +171,22 @@ textarea {
 /* ---------- surfaces ---------- */
 
 .card {
-  background: rgba(4, 5, 12, 0.55);
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  background: var(--block-2);
   padding: 24px;
 }
 
 .notice {
-  border-radius: 4px;
   font-size: 13.5px;
   padding: 14px 16px;
 }
 
 .notice--error {
-  background: rgba(255, 110, 140, 0.08);
-  border: 1px solid rgba(255, 110, 140, 0.3);
-  color: var(--danger);
+  background: #3a1420;
+  color: #ffd3dc;
 }
 
 .notice--sm {
   padding: 13px 15px;
-  border-radius: 4px;
   font-size: 13px;
 }
 
@@ -181,9 +195,8 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
-  border: 1px dashed rgba(255, 255, 255, 0.15);
-  color: var(--placeholder);
+  background: var(--block);
+  color: var(--faint);
   font-size: 13px;
   text-align: center;
 }
@@ -199,81 +212,83 @@ textarea {
 
 .btn-primary {
   border: 0;
-  border-radius: 999px;
-  background: var(--accent-fill);
+  background: var(--paper);
   color: var(--on-accent);
-  font-weight: 500;
-  font-size: 14px;
-  padding: 12px;
+  font: 900 18px/1 var(--font-headline);
+  letter-spacing: 0.01em;
+  padding: 12px 18px 13px;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.12s;
 }
 
 .btn-primary:hover {
-  background: var(--accent-fill-hover);
+  background: var(--paper-hover);
+}
+
+/* waiting for an answer */
+.btn-primary:disabled,
+.query-tool__run:disabled,
+.plot-tool__generate:disabled {
+  background: var(--faint);
+  cursor: progress;
 }
 
 .btn-secondary {
-  padding: 12px 18px;
-  border-radius: 4px;
-  border: 1px solid var(--input-line);
-  background: var(--field);
-  color: var(--text);
-  font-size: 14px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 900 18px/1 var(--font-headline);
+  letter-spacing: 0.01em;
+  padding: 12px 10px 13px;
   cursor: pointer;
-  transition: border-color 0.15s;
+  transition: color 0.12s;
 }
 
 .btn-secondary:hover {
-  border-color: var(--accent);
+  color: var(--gold);
 }
 
 .btn-chip {
-  padding: 6px 11px;
-  border-radius: 4px;
-  border: 1px solid var(--input-line);
-  background: var(--field);
-  color: var(--text);
-  font-size: 12px;
+  border: 0;
+  background: var(--paper);
+  color: var(--on-accent);
+  font: 900 14px/1 var(--font-headline);
+  letter-spacing: 0.01em;
+  padding: 6px 10px 7px;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition: background 0.12s;
 }
 
 .btn-chip:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--paper-hover);
 }
 
-.pill-link {
+.block-link {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 11px 24px;
-  border-radius: 999px;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: var(--track-ui);
-  color: var(--ink);
   text-decoration: none;
+  border: 0;
+  background: var(--paper);
+  color: var(--on-accent);
+  font: 900 21px/1 var(--font-headline);
+  letter-spacing: 0.01em;
+  padding: 12px 18px 13px;
   cursor: pointer;
-  transition: transform 0.2s, border-color 0.2s, background 0.2s;
+  transition: background 0.12s;
 }
 
-.pill-link:hover {
-  transform: translateY(-2px);
-  border-color: #fff;
-  background: rgba(255, 255, 255, 0.06);
+.block-link:hover {
+  background: var(--paper-hover);
 }
 
-.pill-link--pending,
-.pill-link--pending:hover {
+/* not open yet: words only, in grey */
+.block-link--pending,
+.block-link--pending:hover {
   cursor: default;
-  transform: none;
-  opacity: 0.5;
-  border-color: rgba(255, 255, 255, 0.3);
-  background: transparent;
+  padding-left: 0;
+  background: none;
+  color: var(--faint);
 }
 
 /* ---------- form fields ---------- */
@@ -283,7 +298,7 @@ textarea {
   font-size: 12.5px;
   color: var(--text);
   font-weight: 400;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   margin-bottom: 6px;
 }
 
@@ -291,43 +306,52 @@ textarea {
   width: 100%;
   min-width: 0;
   padding: 10px 12px;
-  border-radius: 4px;
-  border: 1px solid var(--input-line);
-  background: var(--field);
+  border: 1px solid var(--block-3);
+  border-bottom-color: var(--paper);
+  background: var(--block-3);
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: 14px;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color 0.12s, background 0.12s;
 }
 
+/* the bottom line turns gold: no box around a field */
 .input:focus,
-.textarea:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+.textarea:focus,
+.select:focus,
+.plot-input:focus,
+.plot-select:focus {
+  border-bottom-color: var(--gold);
+  box-shadow: 0 1px 0 var(--gold);
+  background: var(--block-4);
   outline: none;
+}
+
+.input:read-only:focus {
+  background: var(--block-3);
 }
 
 .select {
   width: 100%;
   padding: 10px 12px;
-  border-radius: 4px;
-  border: 1px solid var(--input-line);
-  background: var(--field);
+  border: 1px solid var(--block-3);
+  border-bottom-color: var(--paper);
+  background: var(--block-3);
   color: var(--ink);
   font-size: 14px;
 }
 
 select option {
-  background: var(--surface-solid);
+  background: var(--block);
   color: var(--ink);
 }
 
 .textarea {
   width: 100%;
   padding: 12px;
-  border-radius: 4px;
-  border: 1px solid var(--input-line);
-  background: var(--field);
+  border: 1px solid var(--block-3);
+  border-bottom-color: var(--paper);
+  background: var(--block-3);
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: 13px;
@@ -338,35 +362,37 @@ select option {
 
 .seg {
   display: inline-flex;
-  gap: 3px;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--seg-bg);
-  border: 1px solid var(--line-soft);
+  background: var(--block-3);
 }
 
 .seg__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.35;
   appearance: none;
   border: 0;
-  border-radius: 999px;
-  padding: 9px 14px;
+  padding: 8px 14px;
   font: inherit;
-  font-size: 13px;
+  font-size: 13.5px;
   cursor: pointer;
   white-space: nowrap;
   letter-spacing: 0.01em;
-  transition: all 0.15s;
+  transition: background 0.12s, color 0.12s;
   text-align: center;
   background: transparent;
   color: var(--text);
-  font-weight: 500;
+  font-weight: 400;
+}
+
+.seg__btn:hover {
+  color: var(--gold);
 }
 
 .seg__btn.is-on {
   background: var(--accent-fill);
   color: var(--on-accent);
-  box-shadow: none;
-  font-weight: 400;
+  font-weight: 700;
 }
 
 /* ---------- motion ---------- */
@@ -458,11 +484,18 @@ select option {
   :root {
     --gutter: 20px;
   }
+
+  /* room for a fingertip */
+  .btn-chip,
+  .seg__btn {
+    min-height: 38px;
+  }
+
   .section-title {
-    font-size: 27px;
+    font-size: 40px;
   }
   .section-sub {
-    font-size: 15px;
+    font-size: 16px;
   }
 }
 

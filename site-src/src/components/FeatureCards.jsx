@@ -17,7 +17,7 @@ const TURNS = [
   { kind: 'batch', ms: 4800 },
 ];
 
-/** One full-width hairline row that opens a tool; hovering it plays its demo in the galaxy. */
+/** One full-width row that opens a tool; hovering it plays its demo in the galaxy. */
 function FeatureRow({ kind, title, onOpen, enter, playing }) {
   return (
     <button

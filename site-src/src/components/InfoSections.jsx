@@ -11,6 +11,7 @@ import {
   PIP_COMMAND,
 } from '../data/content.js';
 import CopyButton from './ui/CopyButton.jsx';
+import RichText from './ui/RichText.jsx';
 import SkillPrompt from './ui/SkillPrompt.jsx';
 import SectionHeader from './SectionHeader.jsx';
 import './InfoSections.css';
@@ -21,7 +22,7 @@ export function PackageSection() {
   return (
     <section id="package" className="package">
       <div className="info-head">
-        <div className="kicker">06 · {t.navPkg}</div>
+        <div className="kicker">06 · {t.pkgTitle}</div>
         <h2 className="section-title info-head__title">{t.pkgTitle}</h2>
         <p className="info-head__sub">{t.pkgSub}</p>
       </div>
@@ -94,7 +95,7 @@ function Papers() {
           return (
             <li key={p.id} className={`paper${p.featured ? ' paper--featured' : ''}`}>
               <div className="paper__meta">
-                <span className="paper__journal">{p.journal}</span>
+                <span className={p.journal === 'Nature' ? 'paper__journal nature' : 'paper__journal'}>{p.journal}</span>
                 <span className="paper__year">{p.year}</span>
                 {p.featured && <span className="paper__new">{t.paperNew}</span>}
                 <span className="paper__role">{t.paperRoles[p.role]}</span>
@@ -189,7 +190,6 @@ export function ResourcesBand() {
       <div className="resources__inner">
         <div className="resources__kicker-row">
           <span className="resources__kicker">08 · {t.resKicker}</span>
-          <span className="resources__rule" />
         </div>
         <h3 className="resources__title">{t.resTitle}</h3>
         <div className="resources__grid">
@@ -235,6 +235,9 @@ export function ContactAndFooter() {
       </section>
       <footer className="footer">
         <span>{t.footer}</span>
+        <p className="footer__galaxy">
+          <RichText text={t.footerGalaxy} />
+        </p>
       </footer>
     </div>
   );

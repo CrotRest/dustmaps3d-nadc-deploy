@@ -2,7 +2,7 @@
 
 .tool-label {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--ink);
   margin-bottom: 10px;
 }
@@ -11,12 +11,10 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  border-radius: 4px;
   margin-bottom: 18px;
 }
 
 .seg--tabs {
-  border-radius: 4px;
   margin-bottom: 18px;
   flex-wrap: wrap;
 }
@@ -29,10 +27,6 @@
 
 .seg--wrap {
   flex-wrap: wrap;
-}
-
-.seg--sm {
-  border-radius: 4px;
 }
 
 .input--lg {
@@ -101,7 +95,7 @@
 .output-col__label {
   font-size: 12.5px;
   color: var(--text);
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .output-col__label--tight {
@@ -110,10 +104,9 @@
 
 .chip {
   padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--input-line);
+  background: var(--block-3);
   font-size: 11.5px;
-  color: var(--text);
+  color: var(--ink);
 }
 
 .tile-grid {
@@ -126,9 +119,7 @@
 
 .tile {
   padding: 12px 13px;
-  border-radius: 4px;
-  background: var(--wash);
-  border: 1px solid var(--line-mid);
+  background: var(--block-3);
   min-width: 0;
 }
 
@@ -148,7 +139,7 @@
 .tile__v--big {
   font-family: inherit;
   font-size: 20px;
-  font-weight: 500;
+  font-weight: 700;
 }
 
 /* ---------- extinction query ---------- */
@@ -167,22 +158,18 @@
 .query-tool__run {
   width: 100%;
   margin-top: 18px;
-  padding: 14px;
   border: 0;
-  border-radius: 4px;
-  background: var(--accent-fill);
+  background: var(--paper);
   color: var(--on-accent);
-  font-weight: 500;
-  font-size: 15px;
+  font: 900 20px/1 var(--font-headline);
+  letter-spacing: 0.01em;
+  padding: 13px 16px 14px;
   cursor: pointer;
-  box-shadow: 0 6px 22px rgba(255, 255, 255, 0.099);
-  transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
+  transition: background 0.12s;
 }
 
 .query-tool__run:hover {
-  background: var(--accent-fill-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 10px 28px rgba(255, 255, 255, 0.132);
+  background: var(--paper-hover);
 }
 
 .query-tool__examples {
@@ -191,7 +178,7 @@
   gap: 7px;
   margin-top: 18px;
   padding-top: 18px;
-  border-top: 1px solid var(--line-soft);
+  border-top: var(--rule-fine);
 }
 
 .query-tool__examples-label {
@@ -203,19 +190,18 @@
 
 .example-chip {
   padding: 6px 11px;
-  border-radius: 999px;
-  border: 1px solid var(--input-line);
-  background: var(--field);
-  color: var(--text);
+  border: 0;
+  background: var(--block-3);
+  color: var(--ink);
   font-size: 12px;
   font-family: var(--font-mono);
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition: background 0.12s, color 0.12s;
 }
 
 .example-chip:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--paper);
+  color: var(--on-accent);
 }
 
 .query-tool__result {
@@ -236,8 +222,7 @@
 .query-tool__empty-icon {
   width: 54px;
   height: 54px;
-  border-radius: 50%;
-  border: 1px dashed rgba(255, 255, 255, 0.45);
+  background: var(--block-3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -269,61 +254,48 @@
 
 .qr__tile {
   padding: 14px;
-  border-radius: 4px;
-  background: var(--wash);
-  border: 1px solid var(--line-mid);
+  background: var(--block-3);
   min-width: 0;
 }
 
 .qr__tile--ebv {
   grid-column: span 2;
   padding: 18px;
-  border-radius: 4px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.099), rgba(255, 255, 255, 0.044));
-  border-color: rgba(255, 255, 255, 0.28);
+  background: var(--paper);
 }
 
 .qr__ebv-label {
   font-size: 12px;
-  color: var(--accent);
-  font-weight: 500;
+  color: var(--on-accent);
+  font-weight: 700;
   margin-bottom: 6px;
 }
 
 .qr__ebv-value {
   font-size: 38px;
-  font-weight: 500;
-  color: var(--ink);
+  font-weight: 700;
+  color: var(--on-accent);
   line-height: 1;
   letter-spacing: -0.02em;
 }
 
 .qr__ebv-unit {
   font-size: 16px;
-  font-weight: 500;
-  color: #a2a2ad;
+  font-weight: 700;
+  color: #4b4c58;
 }
 
 .qr__ebv-sub {
   font-size: 12px;
-  color: var(--muted);
+  color: #3a3b47;
   margin-top: 7px;
 }
 
 .qr__tile-label {
   font-size: 11.5px;
   color: var(--text);
-  font-weight: 500;
+  font-weight: 700;
   margin-bottom: 5px;
-}
-
-.qr__tile--density {
-  background: rgba(255, 255, 255, 0.039);
-  border-color: rgba(255, 255, 255, 0.121);
-}
-
-.qr__tile--density .qr__tile-label {
-  color: #d9d9e0;
 }
 
 .qr__tile-value {
@@ -341,10 +313,8 @@
 .qr__warn {
   margin-top: 12px;
   padding: 10px 13px;
-  border-radius: 4px;
-  background: rgba(245, 158, 11, 0.1);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  color: #ffc56b;
+  background: #38260a;
+  color: #ffd591;
   font-size: 12.5px;
 }
 
@@ -365,13 +335,13 @@
 
 .plot-group {
   font-size: 11.5px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   color: var(--accent);
-  font-weight: 500;
+  font-weight: 700;
   margin: 0 0 14px;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--line-mid);
+  border-bottom: var(--rule);
 }
 
 .plot-field {
@@ -386,7 +356,7 @@
   display: block;
   font-size: 12px;
   color: var(--text);
-  font-weight: 500;
+  font-weight: 700;
   margin: 0 0 6px;
 }
 
@@ -413,11 +383,11 @@
   width: 100%;
   min-width: 0;
   padding: 8px 10px;
-  border: 1px solid var(--input-line);
-  border-radius: 4px;
+  border: 1px solid var(--block-3);
+  border-bottom-color: var(--paper);
   font-size: 13px;
   color: var(--ink);
-  background: var(--field);
+  background: var(--block-3);
 }
 
 .plot-input {
@@ -459,21 +429,18 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 11px 22px;
-  border: none;
-  border-radius: 999px;
-  background: var(--accent-fill);
+  border: 0;
+  background: var(--paper);
   color: var(--on-accent);
-  font-weight: 500;
-  font-size: 14px;
+  font: 900 18px/1 var(--font-headline);
+  letter-spacing: 0.01em;
+  padding: 12px 18px 13px;
   cursor: pointer;
-  box-shadow: 0 6px 22px rgba(255, 255, 255, 0.11);
-  transition: background 0.15s, transform 0.15s;
+  transition: background 0.12s;
 }
 
 .plot-tool__generate:hover {
-  background: var(--accent-fill-hover);
-  transform: translateY(-1px);
+  background: var(--paper-hover);
 }
 
 /* ---------- batch ---------- */
@@ -496,19 +463,18 @@
 }
 
 .batch-tool__download {
-  padding: 7px 13px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.077);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  color: var(--accent);
-  font-size: 12.5px;
-  font-weight: 500;
+  border: 0;
+  background: var(--paper);
+  color: var(--on-accent);
+  font: 900 16px/1 var(--font-headline);
+  letter-spacing: 0.01em;
+  padding: 8px 12px 9px;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.12s;
 }
 
 .batch-tool__download:hover {
-  background: rgba(255, 255, 255, 0.132);
+  background: var(--paper-hover);
 }
 
 .batch-tool__await {
@@ -519,8 +485,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--line-mid);
-  border-radius: 4px;
+  background: var(--block);
   overflow: hidden;
 }
 
@@ -539,15 +504,15 @@
   font-size: 12px;
   color: var(--ink);
   font-family: var(--font-mono);
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: var(--rule-fine);
 }
 
 .batch-table__row--head {
-  background: var(--seg-bg);
+  background: var(--paper);
   padding: 9px 12px;
   font-size: 11px;
-  font-weight: 500;
-  color: var(--muted);
+  font-weight: 700;
+  color: var(--on-accent);
   border-top: 0;
 }
 
@@ -558,7 +523,7 @@
 
 .batch-table__ebv {
   color: var(--accent);
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .batch-table__sigma {
@@ -573,6 +538,19 @@
 
 .plot-tool__await {
   min-height: 300px;
+}
+
+.plot-check input {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  background: var(--block-4);
+  cursor: pointer;
+}
+
+.plot-check input:checked {
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.2l3 3 6-6.4' fill='none' stroke='%2305060d' stroke-width='2'/%3E%3C/svg%3E") center / 16px no-repeat;
 }
 
 .plot-check {
@@ -612,10 +590,8 @@
 /* the backend draws on white; a light plate keeps axes and labels readable */
 .plot-image__frame {
   display: block;
-  border-radius: 4px;
   overflow: hidden;
   background: #ffffff;
-  border: 1px solid var(--line-mid);
 }
 
 .plot-image__frame img {
@@ -645,19 +621,12 @@
 .bubble-actions__open {
   color: var(--accent);
   text-decoration: none;
-  border-bottom: 1px solid var(--hair);
+  border-bottom: 1px solid var(--paper);
 }
 
 .plot-image__links a:hover,
 .bubble-actions__open:hover {
-  border-bottom-color: var(--hair-strong);
-}
-
-.plot-tool__generate:disabled,
-.query-tool__run:disabled {
-  opacity: 0.55;
-  cursor: progress;
-  transform: none;
+  border-bottom-color: var(--gold);
 }
 
 .bubble-triptych {
@@ -710,7 +679,7 @@
 .batch-file {
   margin-top: 22px;
   padding-top: 18px;
-  border-top: 1px solid var(--line-mid);
+  border-top: var(--rule-fine);
   display: grid;
   gap: 10px;
 }
@@ -740,12 +709,12 @@
   font-family: var(--font-mono);
   font-size: 11.5px;
   text-decoration: none;
-  border-bottom: 1px solid var(--hair);
+  border-bottom: 1px solid var(--paper);
 }
 
 .batch-file__tpl:hover {
   color: var(--ink);
-  border-bottom-color: var(--hair-strong);
+  border-bottom-color: var(--gold);
 }
 
 .batch-file__hint {
@@ -768,7 +737,7 @@
 }
 
 .visually-hidden:focus-visible + .batch-file__pick {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
@@ -829,14 +798,12 @@
 
 .result-card {
   padding: 13px 14px;
-  border-radius: 4px;
-  background: var(--wash);
-  border: 1px solid var(--line-mid);
+  background: var(--block-3);
 }
 
 .result-card__title {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--accent);
   margin-bottom: 9px;
 }
@@ -865,25 +832,24 @@
 }
 
 .coord__send {
-  padding: 11px;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  background: rgba(255, 255, 255, 0.066);
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 500;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 900 18px/1 var(--font-headline);
+  letter-spacing: 0.01em;
+  padding: 8px 0;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: color 0.12s;
 }
 
 .coord__send:hover {
-  background: rgba(255, 255, 255, 0.121);
+  color: var(--gold);
 }
 
 .coord__conventions {
   margin-top: 18px;
   padding-top: 16px;
-  border-top: 1px solid var(--line-soft);
+  border-top: var(--rule-fine);
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
@@ -967,6 +933,32 @@
     grid-template-columns: 1fr;
   }
 
+  .toolbox__chip {
+    min-width: 44px;
+    min-height: 40px;
+  }
+
+  .toolbox__chips {
+    gap: 8px;
+  }
+
+  .example-chip {
+    min-height: 40px;
+  }
+
+  .batch-file__tpl,
+  .gallery__download {
+    display: inline-block;
+    padding: 10px 0;
+    border-bottom: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .plot-check {
+    min-height: 40px;
+  }
+
   .batch-file__row {
     flex-wrap: wrap;
   }
@@ -1010,7 +1002,7 @@
 
   /* sky map + bubble plotter: the two control groups next to each other */
   .plot-tool {
-    grid-template-columns: minmax(0, 500px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 550px) minmax(0, 1fr);
     gap: 22px;
   }
 
@@ -1018,6 +1010,16 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 18px;
+  }
+
+  /* a switch fills its column and never runs past it */
+  .plot-tool__controls .seg {
+    display: flex;
+  }
+
+  .plot-tool__controls .seg__btn {
+    flex: 1 1 auto;
+    padding-inline: 5px;
   }
 
   .plot-group {
@@ -1041,7 +1043,6 @@
     display: flex;
     justify-content: center;
     background: transparent;
-    border: 0;
   }
 
   .plot-image__frame img {
@@ -1049,8 +1050,6 @@
     max-width: 100%;
     max-height: calc(100dvh - 330px); /* room for the near-square orthogonal slice at 1280 × 720 */
     background: #ffffff;
-    border: 1px solid var(--line-mid);
-    border-radius: 4px;
   }
 
   .bubble-panel .plot-image__frame img {

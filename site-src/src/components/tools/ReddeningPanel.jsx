@@ -66,7 +66,6 @@ function Toolbox({ model }) {
       <div className="toolbox__head">
         <h4 className="toolbox__title">{tx[model].title}</h4>
         <Segmented
-          className="seg--sm"
           label={tx[model].title}
           value={box.mode}
           onChange={(mode) => set({ mode, picked: box.picked.slice(0, mode === 'ext' ? 1 : 2), result: null, error: null })}
@@ -104,7 +103,7 @@ function Toolbox({ model }) {
           <input className="plot-input" type="number" step="100" min="1000" value={box.teff} onChange={(e) => set({ teff: e.target.value })} />
         </label>
         <button type="button" className="btn-primary toolbox__calc" onClick={calc} disabled={box.busy}>
-          {tx.calc}
+          {box.busy ? t.computing : tx.calc}
         </button>
       </div>
       <div className="toolbox__result" aria-live="polite">

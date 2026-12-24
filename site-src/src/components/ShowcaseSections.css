@@ -25,9 +25,14 @@
   margin-top: 26px;
 }
 
-/* ---------- 03 · numbered hairline list ---------- */
+/* ---------- 03 · numbered list ---------- */
 
 /* the infrared view behind 03 is bright and busy: a soft dark pool under the text */
+/* the page clips sideways; the dark pool behind the text must fade out, not be cut */
+.showcase--bcp {
+  overflow: visible;
+}
+
 .showcase--bcp .showcase__content::before {
   content: '';
   position: absolute;
@@ -41,7 +46,7 @@
   margin: 26px 0 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--hair);
+  border-top: var(--rule);
 }
 
 .bcp__points li {
@@ -49,19 +54,38 @@
   grid-template-columns: 34px minmax(0, 1fr);
   align-items: baseline;
   padding: 13px 0;
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: var(--rule);
   font-size: 14px;
   line-height: 1.75;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.01em;
   color: var(--text);
-  text-shadow: 0 1px 14px rgba(3, 4, 11, 0.9);
+  filter: drop-shadow(0 1px 14px rgba(3, 4, 11, 0.9));
 }
 
 .bcp__num {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-family: var(--font-label);
+  font-size: 13.5px;
+  letter-spacing: 0.02em;
   color: var(--faint);
+  font-weight: 600;
+}
+
+/* where the picture's data come from: in the corner of the screen, for as long as the
+   infrared picture fills it (the engine sets --ir-view). Phones: at the foot of 03. */
+.bcp__credit {
+  position: fixed;
+  right: 24px;
+  bottom: 18px;
+  margin: 0;
+  max-width: 46vw;
+  opacity: var(--ir-view, 0);
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: right;
+  text-wrap: balance;
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 0 2px #03040b, 0 0 5px rgba(3, 4, 11, 0.95), 0 0 12px rgba(3, 4, 11, 0.9), 0 0 20px rgba(3, 4, 11, 0.8);
 }
 
 /* Narrow screens: text first; the leftover height lets the background shot show through. */
@@ -77,11 +101,18 @@
   }
 
   .showcase--sky {
-    padding-bottom: 190px;
+    padding-bottom: 250px;
   }
 
   .showcase--bcp {
-    padding-bottom: 150px;
+    padding-bottom: 170px;
+  }
+
+  .bcp__credit {
+    position: absolute;
+    right: 0;
+    bottom: 12px;
+    max-width: 300px;
   }
 
   /* room under the text for the reddening star and its reticle */

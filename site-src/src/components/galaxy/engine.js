@@ -1,212 +1,149 @@
 // Three.js scene behind the whole page. One fixed canvas, one camera; the
 // camera is driven by the scroll position (see shots.js) while the galaxy keeps
 // turning. A 2-D canvas on top carries the HUD graphics (hud.js).
-import {
-  AdditiveBlending,
-  BufferAttribute,
-  BufferGeometry,
-  Mesh,
-  NormalBlending,
-  PerspectiveCamera,
-  PlaneGeometry,
-  Points,
-  Scene,
-  ShaderMaterial,
-  Vector2,
-  Vector3,
-  WebGLRenderer,
-} from 'three';
-import { ARM_K, ARM_R_REF, BAR_ANGLE, PATTERN_SPEED, SUN_OMEGA, buildGalaxy, dustShearTime, galDir } from './model.js';
-import { RED_LOCK_S, RED_ZOOM_S, cameraAt, effectsAt, measureAnchors, mollRect, shotAt } from './shots.js';
-import { coreFragment, coreVertex, diskFragment, diskVertex, irHazeFragment, pointFragment, pointVertex } from './shaders.js';
+// WebGPU where the browser has it, the same scene on WebGL 2 elsewhere (three.js compiles
+// the shaders for either). Each frame: volume.js marches the diffuse light and dust,
+// stars.js adds the resolved stars, post.js turns the HDR result into the picture.
+import { LinearSRGBColorSpace, PerspectiveCamera, Scene, Vector2, Vector3, WebGPURenderer } from 'three/webgpu';
+import { select, uniform } from 'three/tsl';
+import { SUN_OMEGA, SUN_THETA0, galDir } from './model.js';
+import { RED_LOCK_S, RED_ZOOM_S, cameraAt, effectsAt, measureAnchors, mollRect, shotAt, smooth } from './shots.js';
+import { loadField } from './field.js';
+import { createVolume } from './volume.js';
+import { createStars } from './stars.js';
+import { createPost } from './post.js';
 import { createDustSky } from './dustSky.js';
 import { demoBus } from './demoBus.js';
 import { createHud } from './hud.js';
 
 const DEG = Math.PI / 180;
-// dev only: ?nodust hides the section-02 map (storyboard screenshots)
-const DEV_NODUST = import.meta.env.DEV && new URLSearchParams(window.location.search).has('nodust');
+const DEV = import.meta.env.DEV ? new URLSearchParams(window.location.search) : new URLSearchParams();
+// dev only: ?nodust hides the section-02 map (storyboard screenshots), ?webgl forces the
+// WebGL 2 path, ?film hands the clock and the camera to engine.filmFrame()
+const DEV_NODUST = DEV.has('nodust');
+const DEV_FILM = DEV.has('film');
 const STATIC_T = 2.85; // reduced motion: a frame where the lock-on read-out is showing
 
-// Per-layer look. irColor/irGain/irFloor describe the layer behind the infrared wipe.
-const LAYERS = [
-  { key: 'sky', mode: 2, minPx: 0.6, maxPx: 8, alpha: 1, armMix: 0, sharp: 0.7, ir: [[0.9, 0.55, 0.4], [1, 0.75, 0.55]], irGain: 0.35, irFloor: 1, nearFade: 0, twinkle: 1 },
-  { key: 'band', mode: 2, minPx: 0.6, maxPx: 16, alpha: 1, armMix: 0, sharp: 0.45, ir: [[0.9, 0.55, 0.4], [1, 0.75, 0.55]], irGain: 0.3, irFloor: 1, nearFade: 0, twinkle: 0.5 },
-  { key: 'glow', mode: 0, minPx: 2, maxPx: 160, alpha: 0.75, armMix: 0.7, armSharp: 1.6, sharp: 0, ir: [[1, 0.32, 0.08], [0.85, 0.22, 0.06]], irGain: 0.22, irFloor: 0.35, nearFade: 2.4 },
-  { key: 'disk', mode: 0, minPx: 1, maxPx: 3.2, alpha: 0.42, armMix: 0.3, armSharp: 1.4, sharp: 0.55, ir: [[1, 0.52, 0.28], [1, 0.68, 0.42]], irGain: 0.2, irFloor: 1, nearFade: 0.4 },
-  { key: 'bulge', mode: 1, minPx: 1, maxPx: 3.5, alpha: 0.42, armMix: 0, sharp: 0.5, ir: [[1, 0.5, 0.2], [1, 0.62, 0.3]], irGain: 0.42, irFloor: 1, nearFade: 0.4 },
-  { key: 'young', mode: 0, minPx: 1.1, maxPx: 4.5, alpha: 1, armMix: 1, armSharp: 3.4, sharp: 0.6, ir: [[0.85, 0.5, 0.35], [1, 0.7, 0.5]], irGain: 0.1, irFloor: 0.2, nearFade: 0.4 },
-  { key: 'dust', geom: 'dust', pass: 1, mode: 0, minPx: 2, maxPx: 40, alpha: 1, armMix: 1, armSharp: 2.4, armShift: -0.22, sharp: 0.1, ir: [[1, 0.4, 0.1], [1, 0.75, 0.32]], irGain: 0, irFloor: 0.3, nearFade: 0.6, blending: 'normal' },
-  // mode 3: capped shear, so a long-open page doesn't wind the infrared web into rings
-  { key: 'dustIR', geom: 'dust', pass: 2, mode: 3, minPx: 1.5, maxPx: 30, alpha: 0.6, armMix: 1, armSharp: 2.2, armShift: -0.22, sharp: 0.25, ir: [[1, 0.36, 0.07], [1, 0.8, 0.4]], irGain: 1.5, irFloor: 0.55, nearFade: 0.5 },
-  // infrared-only structure (see buildInfrared), so the optical view stays as it was:
-  // the bar-region web, the far outer disk and the bubble crusts move like the disk dust;
-  // the arm ridges turn with the spiral pattern
-  { key: 'irWebIR', geom: 'irWeb', pass: 2, mode: 3, minPx: 1.5, maxPx: 30, alpha: 0.6, armMix: 1, armSharp: 2.2, armShift: -0.22, sharp: 0.25, ir: [[1, 0.36, 0.07], [1, 0.8, 0.4]], irGain: 1.5, irFloor: 0.55, nearFade: 0.5 },
-  { key: 'irArmsIR', geom: 'irArms', pass: 2, mode: 1, minPx: 1.5, maxPx: 30, alpha: 0.6, armMix: 0, sharp: 0.2, ir: [[1, 0.36, 0.07], [1, 0.8, 0.4]], irGain: 1.5, irFloor: 1, nearFade: 0.5 },
-  { key: 'hii', mode: 0, minPx: 1.2, maxPx: 8, alpha: 0.8, armMix: 1, armSharp: 4.6, sharp: 0.45, ir: [[1, 0.85, 0.55], [1, 0.96, 0.82]], irGain: 0.85, irFloor: 0.15, nearFade: 0.4 },
-];
-
-function detectTier() {
+// q: share of the desktop star count · vol: size of the ray-marched layer relative to the
+// drawing buffer · steps: samples per ray
+const MAX_PX = 4.7e6; // drawing buffer, however large the window: a 4K display at 1.5 px
+const MAX_VOL_PX = 1.25e6; // ray-marched layer: the costliest pass by far
+function detectTier(webgpu) {
   const w = window.innerWidth;
   const h = window.innerHeight;
   const coarse = window.matchMedia?.('(pointer: coarse)').matches;
-  if (coarse && Math.min(w, h) < 700) return { q: 0.25, dpr: 1 };
-  if (coarse || Math.min(w, h) < 700) return { q: 0.5, dpr: Math.min(window.devicePixelRatio || 1, 1.25) };
-  return { q: 1, dpr: Math.min(window.devicePixelRatio || 1, 1.6) };
+  const px = window.devicePixelRatio || 1;
+  if (coarse && Math.min(w, h) < 700) return { q: 0.14, dpr: Math.min(px, 1.25), vol: 0.5, steps: 30 };
+  if (coarse || Math.min(w, h) < 700) return { q: 0.3, dpr: Math.min(px, 1.25), vol: 0.5, steps: 34 };
+  if (!webgpu) return { q: 0.45, dpr: Math.min(px, 1.5), vol: 0.5, steps: 38 };
+  return { q: 1, dpr: Math.min(px, 1.5), vol: px > 1.2 ? 0.56 : 0.8, steps: 40 };
 }
 
-export function createGalaxyEngine({ canvas, mapCanvas, hudCanvas, reduced: reducedInit = false }) {
-  const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
-  renderer.setClearColor(0x03040b, 1);
-  renderer.autoClear = false;
+const breathe = () => new Promise((r) => setTimeout(r, 0));
 
-  const tier = detectTier();
-  let dpr = tier.dpr;
-  let frac = 1;
-  const galaxy = buildGalaxy(tier.q);
-  const comp = Math.min(2.4, Math.pow(1 / tier.q, 0.55));
+/** `onLost` is called once, when the GPU can no longer draw the galaxy: device lost, or a
+ *  shader the browser refuses. `webgl` skips WebGPU. */
+export async function createGalaxyEngine({ canvas, mapCanvas, hudCanvas, reduced: reducedInit = false, webgl = false, onLost }) {
+  const renderer = new WebGPURenderer({
+    canvas,
+    antialias: false,
+    alpha: false,
+    depth: false,
+    powerPreference: 'high-performance',
+    forceWebGL: webgl || DEV.has('webgl'),
+    trackTimestamp: DEV.has('gpu'),
+  });
+  // section 02's map needs neither the GPU device nor the galaxy's textures, so it starts now
+  const dust = createDustSky(mapCanvas);
+  dust.load();
+  let lost = false;
+  const lose = () => {
+    if (lost) return;
+    lost = true;
+    onLost?.();
+  };
+  renderer.onDeviceLost = lose;
+  renderer.onError = (info) => {
+    if (import.meta.env.DEV) console.error('GPU error', info.type, info.message);
+    lose();
+  };
+  // the WebGL 2 path reports a refused shader here instead
+  renderer.debug.onShaderError = (gl, program) => {
+    if (import.meta.env.DEV) console.error('GPU error', gl.getProgramInfoLog(program));
+    lose();
+  };
+  const ready = renderer.init();
+  let field;
+  try {
+    [field] = await Promise.all([loadField(), ready]);
+  } catch (err) {
+    dust.dispose();
+    // three only frees a renderer that has finished starting
+    ready.catch(() => {}).then(() => renderer.dispose());
+    throw err;
+  }
+  renderer.outputColorSpace = LinearSRGBColorSpace; // post.js encodes sRGB itself
+  renderer.setClearColor(0x000000, 1);
 
-  const shared = {
-    uTime: { value: 0 },
-    uShearT: { value: 0 },
-    uRefOmega: { value: SUN_OMEGA },
-    uPattern: { value: PATTERN_SPEED },
-    uArmK: { value: ARM_K },
-    uArmRef: { value: ARM_R_REF },
-    uBarAngle: { value: BAR_ANGLE },
-    uWipe: { value: 1 },
-    uIRAmt: { value: 0 },
-    uRes: { value: [1, 1] },
-    uPxPerUnit: { value: 500 },
-    uDpr: { value: dpr },
-    uBright: { value: 1 },
-    uMapX: { value: [1, 1] },
-    uMapEll: { value: [0, 0, 1, 1] },
-    uMapAmt: { value: 0 },
+  const tier = detectTier(renderer.backend.isWebGPUBackend === true);
+  let dpr = tier.dpr; // as drawn, set by resize()
+  let volScale = tier.vol;
+  let cut = 1; // what watchPerf() takes off them on a slow device
+  let volCut = 1;
+
+  const uWipe = uniform(1);
+  const uIRAmt = uniform(0);
+  const U = {
+    time: uniform(0),
+    bright: uniform(1),
+    band: uniform(0),
+    inside: uniform(0), // 1 in the disk, 0 well above it
+    dpr: uniform(dpr),
+    res: uniform(new Vector2(1, 1)),
+    pxPerUnit: uniform(500), // drawing-buffer px per kpc at 1 kpc
+    starGain: uniform(Math.pow(1 / tier.q, 0.35)),
+    tauOpt: uniform(3.6),
+    tauIR: uniform(2.0),
+    irGain: uniform(0.46),
+    /** 1 right of the infrared line at screen position x (0 … 1), else 0. */
+    irAt: (x) => select(x.greaterThan(uWipe), uIRAmt, 0),
   };
 
   const scene = new Scene();
-  const geoms = {};
-  const geomFor = (key) => {
-    if (geoms[key]) return geoms[key];
-    const L = galaxy[key];
-    const g = new BufferGeometry();
-    g.setAttribute('position', new BufferAttribute(L.position, 3));
-    g.setAttribute('aOmega', new BufferAttribute(L.omega, 1));
-    g.setAttribute('aColor', new BufferAttribute(L.color, 4));
-    g.setAttribute('aSize', new BufferAttribute(L.size, 1));
-    g.setAttribute('aSeed', new BufferAttribute(L.seed, 1));
-    g.userData.n = L.i;
-    geoms[key] = g;
-    return g;
-  };
-
-  // smooth disk light + bulge glow sit under the particles
-  const diskMat = new ShaderMaterial({
-    uniforms: { ...shared },
-    vertexShader: diskVertex,
-    fragmentShader: diskFragment,
-    transparent: true,
-    depthTest: false,
-    depthWrite: false,
-    blending: AdditiveBlending,
-  });
-  const diskPlane = new Mesh(new PlaneGeometry(36, 36), diskMat);
-  diskPlane.rotation.x = -Math.PI / 2;
-  diskPlane.renderOrder = 1;
-  diskPlane.frustumCulled = false;
-  scene.add(diskPlane);
-
-  const hazeMat = new ShaderMaterial({
-    uniforms: { ...shared },
-    vertexShader: diskVertex,
-    fragmentShader: irHazeFragment,
-    transparent: true,
-    depthTest: false,
-    depthWrite: false,
-    blending: AdditiveBlending,
-  });
-  const irHaze = new Mesh(new PlaneGeometry(120, 120), hazeMat);
-  irHaze.rotation.x = -Math.PI / 2;
-  irHaze.renderOrder = 1;
-  irHaze.frustumCulled = false;
-  scene.add(irHaze);
-
-  const coreMat = new ShaderMaterial({
-    uniforms: { ...shared },
-    vertexShader: coreVertex,
-    fragmentShader: coreFragment,
-    transparent: true,
-    depthTest: false,
-    depthWrite: false,
-    blending: AdditiveBlending,
-  });
-  const core = new Mesh(new PlaneGeometry(7.5, 7.5), coreMat);
-  core.renderOrder = 2;
-  core.frustumCulled = false;
-  scene.add(core);
-
-  const points = LAYERS.map((cfg, i) => {
-    const mat = new ShaderMaterial({
-      uniforms: {
-        ...shared,
-        uMode: { value: cfg.mode },
-        uPass: { value: cfg.pass || 0 },
-        uSizeMul: { value: Math.pow(1 / tier.q, 0.2) },
-        uMinPx: { value: cfg.minPx },
-        uMaxPx: { value: cfg.maxPx },
-        uAlphaMul: { value: cfg.alpha * (cfg.mode === 2 ? 1 : comp) },
-        uArmMix: { value: cfg.armMix },
-        uArmShift: { value: cfg.armShift || 0 },
-        uArmSharp: { value: cfg.armSharp || 2 },
-        uSharp: { value: cfg.sharp },
-        uIRColor: { value: cfg.ir[0] },
-        uIRColor2: { value: cfg.ir[1] },
-        uIRGain: { value: cfg.irGain },
-        uIRFloor: { value: cfg.irFloor },
-        uNearFade: { value: cfg.nearFade },
-        uTwinkle: { value: cfg.twinkle || 0 },
-      },
-      vertexShader: pointVertex,
-      fragmentShader: pointFragment,
-      transparent: true,
-      depthTest: false,
-      depthWrite: false,
-      blending: cfg.blending === 'normal' ? NormalBlending : AdditiveBlending,
-    });
-    const obj = new Points(geomFor(cfg.geom || cfg.key), mat);
-    obj.frustumCulled = false;
-    obj.renderOrder = cfg.key === 'sky' ? 0 : 3 + i;
-    scene.add(obj);
-    return obj;
-  });
-
-  const bandLayer = points[LAYERS.findIndex((c) => c.key === 'band')];
-  const irOnly = [irHaze, ...points.filter((p, i) => LAYERS[i].key === 'irWebIR' || LAYERS[i].key === 'irArmsIR')];
-
-  // section 02: the real dust map on its own full-resolution canvas (loaded on approach)
-  const dust = createDustSky(mapCanvas);
+  const volume = createVolume(field, U, { steps: tier.steps });
+  const post = createPost(renderer, U, volume);
+  const stars = await createStars(scene, field, U, volume, tier.q, breathe);
+  const bandLayer = stars.byKey.band;
 
   const camera = new PerspectiveCamera(40, 1, 0.01, 3000);
+  camera.coordinateSystem = renderer.coordinateSystem;
   const hud = createHud(hudCanvas);
 
   // ---------- sizing ----------
   let W = 1;
   let H = 1;
   let mob = 0;
+  let drawnS = NaN; // what still mode last drew
   function resize() {
     W = window.innerWidth;
     H = window.innerHeight;
+    const full = Math.min(tier.dpr, Math.sqrt(MAX_PX / (W * H)));
+    dpr = Math.max(Math.min(full, cut < 0.6 ? 0.75 : 1), full * cut);
     renderer.setPixelRatio(dpr);
     renderer.setSize(W, H, false);
     hud.resize(W, H, Math.min(window.devicePixelRatio || 1, 2));
     dust.resize(W, H);
     const db = renderer.getDrawingBufferSize(new Vector2());
-    shared.uRes.value = [db.x, db.y];
-    shared.uDpr.value = dpr;
+    U.res.value.copy(db);
+    U.dpr.value = dpr;
+    volScale = Math.min(tier.vol, Math.sqrt(MAX_VOL_PX / (db.x * db.y))) * volCut;
+    const vw = Math.round(db.x * volScale);
+    const vh = Math.round(db.y * volScale);
+    volume.setSize(vw, vh);
+    post.setSize(db.x, db.y, vw, vh);
     camera.aspect = W / H;
     mob = Math.min(1, Math.max(0, (1.15 - W / H) / 0.55));
+    drawnS = NaN; // a resized canvas is empty: draw again, also in still mode
   }
 
   // ---------- scroll ----------
@@ -285,18 +222,14 @@ export function createGalaxyEngine({ canvas, mapCanvas, hudCanvas, reduced: redu
   }
 
   // ---------- adaptive quality ----------
-  // Below 30 fps, step down: resolution, particle count, resolution, particle
+  // When frames come too slowly, step down: resolution, particle count, resolution, particle
   // count, and finally stop the spin and redraw the galaxy only when the scroll
   // moves (the 2-D overlay keeps going, see the loop).
-  const perf = { wall: 0, frames: 0, acc: 0, level: 0, cooldown: 0 };
+  const perf = { wall: 0, frames: 0, acc: 0, level: 0, cooldown: 0, first: 0, capped: false, asked: false };
   let lowPower = false;
   function applyFrac(f) {
-    frac = f;
-    Object.values(geoms).forEach((g) => g.setDrawRange(0, Math.floor(g.userData.n * frac)));
-    points.forEach((p, i) => {
-      const cfg = LAYERS[i];
-      if (cfg.mode !== 2) p.material.uniforms.uAlphaMul.value = cfg.alpha * comp * Math.min(2, Math.pow(1 / frac, 0.6));
-    });
+    stars.setFraction(f);
+    U.starGain.value = Math.pow(1 / (tier.q * f), 0.35);
   }
   function watchPerf(realDt) {
     // a long gap is mostly the page coming back from being hidden (other tab, window
@@ -315,11 +248,27 @@ export function createGalaxyEngine({ canvas, mapCanvas, hudCanvas, reduced: redu
     const fps = perf.frames / perf.acc;
     perf.frames = 0;
     perf.acc = 0;
-    if (fps >= 30) return;
+    // the first two steps cost little to look at, so take them early to keep things smooth.
+    // The others wait for less than 27: battery savers cap pages at 30
+    const early = perf.level < 2 && !perf.capped;
+    const ask = perf.level === 2 && !perf.asked;
+    if (ask) perf.asked = true; // once, straight after the second step
+    if (ask && perf.first > 27 && perf.first < 33 && Math.abs(fps - perf.first) < 1.5) {
+      // 30 before and 30 after both steps: the display is capped, not the GPU slow
+      perf.capped = true;
+      perf.level = 0;
+      cut = volCut = 1;
+      applyFrac(1);
+      resize();
+      return;
+    }
+    if (fps >= (early ? 45 : 27)) return;
+    if (perf.level === 0) perf.first = fps;
     perf.level++;
     perf.cooldown = 0.8;
     if (perf.level === 1 || perf.level === 3) {
-      dpr = Math.max(perf.level === 1 ? 1 : 0.75, dpr * 0.75);
+      cut *= 0.75;
+      volCut *= 0.8;
       resize();
     } else if (perf.level === 5) {
       lowPower = true;
@@ -338,8 +287,6 @@ export function createGalaxyEngine({ canvas, mapCanvas, hudCanvas, reduced: redu
   let sCur = shotAt(scrollY, stops);
   const target = new Vector3();
 
-  let drawnS = NaN;
-  let drawnW = 0;
   let drawnAt = 0;
   let drawnZoom = 0;
   // 04: seconds spent at the section (drives the lock-on) and the zoom it leads to
@@ -352,6 +299,7 @@ export function createGalaxyEngine({ canvas, mapCanvas, hudCanvas, reduced: redu
   // an error in one frame must not stop the loop (the galaxy would freeze for good)
   function frame(now) {
     raf = 0;
+    if (lost || DEV_FILM) return;
     try {
       step(now);
     } finally {
@@ -359,19 +307,25 @@ export function createGalaxyEngine({ canvas, mapCanvas, hudCanvas, reduced: redu
     }
   }
 
-  function step(now) {
+  let irViewShown = -1;
+  function step(now, film = null) {
     const realDt = (now - last) / 1000;
-    const dt = Math.min(0.1, realDt);
+    const dt = film ? film.dt || 0 : Math.min(0.1, realDt);
     last = now;
     const still = reduced || lowPower;
     if (!still) time += dt;
     if (!reduced) hudTime += dt;
+    if (film) {
+      time = film.t;
+      hudTime = film.t;
+    }
     const t = reduced ? STATIC_T : time;
 
     const sTarget = shotAt(scrollY, stops);
     sCur = still ? sTarget : sCur + (sTarget - sCur) * (1 - Math.exp(-dt * 5));
     if (reduced) sCur = Math.round(sTarget);
     if (Math.abs(sTarget - sCur) < 1e-4) sCur = sTarget;
+    if (film) sCur = film.s;
     const atRed = Math.abs(sCur - 4) < 0.2;
     red.t = atRed ? red.t + dt : 0;
     if (reduced) red.zoom = atRed ? 1 : 0;
@@ -382,11 +336,10 @@ export function createGalaxyEngine({ canvas, mapCanvas, hudCanvas, reduced: redu
     // still mode: redraw the galaxy when the scroll position or size changes, plus a
     // slow refresh so sprite sheets that arrive later still get shown; in between,
     // low power still animates the cheap 2-D overlay (01 demos, Sun pulse, grids)
-    const hold = still && sCur === drawnS && W === drawnW && red.zoom === drawnZoom && now - drawnAt < 500;
+    const hold = !film && still && sCur === drawnS && red.zoom === drawnZoom && now - drawnAt < 500;
     if (hold && reduced) return;
     if (!hold) {
       drawnS = sCur;
-      drawnW = W;
       drawnAt = now;
       drawnZoom = red.zoom;
     }
@@ -398,20 +351,29 @@ export function createGalaxyEngine({ canvas, mapCanvas, hudCanvas, reduced: redu
     if (fx.sky > 0.001 || (sCur > 1.3 && sCur < 2.7)) dust.tick(dt, still, fx.bloom);
     // the fly-in along the disk scales with the bloom, so the camera is back behind the Sun
     // (and the Sun on screen) whenever the map grows out of it or folds back in
-    const rig = cameraAt(sCur, t, mob, { push: dust.progress * fx.bloom, zoom: red.zoom });
+    if (film?.fx) Object.assign(fx, film.fx);
+    let rig = cameraAt(sCur, t, mob, { push: dust.progress * fx.bloom, zoom: red.zoom });
 
+    if (film?.cam) rig = film.cam(rig);
     aimCamera(camera, rig);
-    core.quaternion.copy(camera.quaternion);
 
-    shared.uTime.value = t;
-    shared.uShearT.value = dustShearTime(t);
-    shared.uBright.value = rig.bright;
-    shared.uWipe.value = fx.wipe;
-    shared.uIRAmt.value = fx.ir;
+    // the data credit in 03's corner shows while the infrared view fills most of the screen
+    const irView = Math.round(Math.min(1, Math.max(0, (fx.ir * (1 - fx.wipe) - 0.6) / 0.3)) * 50) / 50;
+    if (irView !== irViewShown) {
+      irViewShown = irView;
+      document.documentElement.style.setProperty('--ir-view', String(irView));
+    }
+
+    U.time.value = t;
+    U.bright.value = rig.bright;
+    post.read.value.set(...rig.read);
+    uWipe.value = fx.wipe;
+    uIRAmt.value = fx.ir;
+    U.band.value = fx.band;
+    U.inside.value = 1 - smooth(0.4, 1.7, Math.abs(camera.position.y));
     bandLayer.visible = fx.band > 0.001;
-    irOnly.forEach((p) => (p.visible = fx.ir > 0.001 && fx.wipe < 0.999));
-    bandLayer.material.uniforms.uAlphaMul.value = fx.band;
-    shared.uPxPerUnit.value = shared.uRes.value[1] / (2 * Math.tan((rig.fov * DEG) / 2));
+    U.pxPerUnit.value = U.res.value.y / (2 * Math.tan((rig.fov * DEG) / 2));
+    field.setTime(t, SUN_THETA0 + SUN_OMEGA * t);
 
     const mr = mollRect(W, H, mob);
     // 02's map is centred on the Sun: it blooms out of the Sun's place on screen (seen
@@ -422,13 +384,11 @@ export function createGalaxyEngine({ canvas, mapCanvas, hudCanvas, reduced: redu
     const e = fx.bloom * fx.bloom * (3 - 2 * fx.bloom);
     const grown = { cx: origin.x + (mr.cx - origin.x) * e, cy: origin.y + (mr.cy - origin.y) * e, a: mr.a * e, b: mr.b * e };
     const mapOn = dust.ready && !DEV_NODUST ? fx.sky * Math.min(1, fx.bloom * 4) : 0;
-    shared.uMapAmt.value = mapOn;
-    shared.uMapX.value = [0, mapOn > 0 ? 1.01 : 0];
-    const [bx, by] = shared.uRes.value;
-    shared.uMapEll.value = [(grown.cx / W) * bx, by - (grown.cy / H) * by, Math.max(1e-3, (grown.a / W) * bx), Math.max(1e-3, (grown.b / H) * by)];
+    post.mapAmt.value = mapOn;
+    post.mapEll.value.set(grown.cx / W, grown.cy / H, Math.max(1e-3, grown.a / W), Math.max(1e-3, grown.b / H));
     if (!hold) {
-      renderer.clear();
-      renderer.render(scene, camera);
+      volume.render(renderer, camera);
+      post.render(scene, camera);
       // the map grows with the HUD graticule (the same ellipse), so the two stay locked
       dust.render({
         rect: [(grown.cx / W) * 2 - 1, 1 - (grown.cy / H) * 2, (grown.a / W) * 2, (grown.b / H) * 2],
@@ -439,7 +399,7 @@ export function createGalaxyEngine({ canvas, mapCanvas, hudCanvas, reduced: redu
     const lock = reduced ? 1 : Math.min(1, red.t / RED_LOCK_S);
     hud.draw({ fx, t: reduced ? t : hudTime, P: helpers(rig.frame), map: { ...grown, grow: e, ready: dust.ready && !DEV_NODUST, kpc: dust.kpc }, red: { lock, zoom: red.zoom, since: red.t - RED_LOCK_S - RED_ZOOM_S }, frozen: reduced });
 
-    if (!reduced) watchPerf(realDt);
+    if (!reduced && !film) watchPerf(realDt);
   }
 
   resize();
@@ -447,6 +407,13 @@ export function createGalaxyEngine({ canvas, mapCanvas, hudCanvas, reduced: redu
   raf = requestAnimationFrame(frame);
 
   return {
+    /** dev only (?film): draw one frame for the given { t, s, fx, cam } synchronously. */
+    filmFrame(film) {
+      step(performance.now(), film);
+    },
+    /** dev only: what the tests and the storyboard scripts look at. */
+    info: () => ({ webgpu: renderer.backend.isWebGPUBackend === true, stars: stars.count, dpr, volScale, level: perf.level, s: sCur }),
+    dev: { renderer, U, post, volume, scene },
     setReduced(v) {
       reduced = v;
       drawnS = NaN;
@@ -461,15 +428,18 @@ export function createGalaxyEngine({ canvas, mapCanvas, hudCanvas, reduced: redu
     },
     remeasure: measure,
     dispose() {
+      lost = true;
       cancelAnimationFrame(raf);
       offDemo();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       ro.disconnect();
       dust.dispose();
-      Object.values(geoms).forEach((g) => g.dispose());
-      points.forEach((p) => p.material.dispose());
-      [diskMat, hazeMat, coreMat].forEach((m) => m.dispose());
+      document.documentElement.style.removeProperty('--ir-view');
+      stars.dispose();
+      volume.dispose();
+      post.dispose();
+      field.dispose();
       renderer.dispose();
     },
   };

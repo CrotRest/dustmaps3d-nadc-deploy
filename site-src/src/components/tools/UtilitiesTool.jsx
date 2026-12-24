@@ -100,7 +100,7 @@ function CoordConverter() {
               <div className="coord__fmt-row">
                 <div className="field-label">RA {t.format}</div>
                 <Segmented
-                  className="seg--sm coord__format"
+                  className="coord__format"
                   label={`RA ${t.format}`}
                   value={u.raFormat}
                   onChange={(raFormat) => update('utils', { raFormat, ...clearing })}
@@ -122,7 +122,7 @@ function CoordConverter() {
               <div className="coord__fmt-row">
                 <div className="field-label">Dec {t.format}</div>
                 <Segmented
-                  className="seg--sm coord__format"
+                  className="coord__format"
                   label={`Dec ${t.format}`}
                   value={u.decFormat}
                   onChange={(decFormat) => update('utils', { decFormat, ...clearing })}
@@ -334,7 +334,7 @@ function Magnitudes() {
           mode === 'toAbs'
             ? [{ k: 'M', v: fmt(absoluteMag(requiredNumber(v.m), dPc, ext.A), 4) }]
             : [{ k: 'm', v: fmt(apparentMag(requiredNumber(v.M), dPc, ext.A), 4) }];
-        rows.push({ k: 'μ = 5 log₁₀(d / 10 pc)', v: distanceRows(dPc).at(-1).v });
+        rows.push({ k: 'μ = 5 log_{10}(d / 10 pc)', v: distanceRows(dPc).at(-1).v });
       }
       if (v.ext !== 'none') rows.push(...(ext.rows || [{ k: 'A_{λ}', v: fmt(ext.A, 4) }]));
       if (id === run.current) update('utils', { magRows: rows, magNote: ext.warn || null, magError: null, magBusy: false });
@@ -384,7 +384,7 @@ function Magnitudes() {
           <div className="field-label mag__ext-label">
             <RichText text={t.extLabel} />
           </div>
-          <Segmented className="seg--wrap seg--sm" label={t.extLabel.replace(/_\{(.*?)\}/g, '$1')} value={v.ext} onChange={(ext) => setValues({ ext })} options={extOptions} />
+          <Segmented className="seg--wrap" label={t.extLabel.replace(/_\{(.*?)\}/g, '$1')} value={v.ext} onChange={(ext) => setValues({ ext })} options={extOptions} />
           {mode === 'toDist' && (
             <p className="mag__hint">
               <RichText text={t.extMapNoDist} />

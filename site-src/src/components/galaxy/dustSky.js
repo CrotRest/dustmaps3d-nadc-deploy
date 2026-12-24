@@ -204,6 +204,7 @@ export function createDustSky(canvas) {
   let loading = null;
   let loaded = 0; // slices in, counted from the nearest without a gap
   let shown = false;
+  let disposed = false;
   // dev only: ?dclock=<seconds> starts the distance sweep elsewhere (screenshots)
   let clock = import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get('dclock')) || 0 : 0;
   let slice = 0;
@@ -255,10 +256,12 @@ export function createDustSky(canvas) {
           const size = m.nl * m.nb;
           let next = 0;
           const worker = async () => {
-            while (next < m.count) {
+            while (next < m.count && !disposed) {
               const k = next++;
               if (have[k]) continue;
-              tex.image.data.set(await decodeSlice(m.files[k]), k * size);
+              const px = await decodeSlice(m.files[k]);
+              if (disposed) return;
+              tex.image.data.set(px, k * size);
               have[k] = true;
               tex.addLayerUpdate(k);
               tex.needsUpdate = true;
@@ -319,6 +322,7 @@ export function createDustSky(canvas) {
       shown = true;
     },
     dispose() {
+      disposed = true;
       geom.dispose();
       material.dispose();
       u.uAtlas.value?.dispose();
