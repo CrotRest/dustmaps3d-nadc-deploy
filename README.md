@@ -304,7 +304,7 @@ sh /opt/dustmaps3d/deploy/smoke_test.sh https://nadc.china-vo.org/data/dustmaps3
 ```bash
 cd site-src
 pnpm install
-pnpm test        # 104 项单测
+pnpm test        # 109 项单测
 pnpm build       # 产物在 dist/，整体替换服务器上的 /opt/dustmaps3d/site/
 ```
 
