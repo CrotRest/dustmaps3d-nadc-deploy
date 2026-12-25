@@ -393,22 +393,6 @@
   padding: 42px var(--gutter) 46px;
 }
 
-.resources__kicker-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 6px;
-}
-
-.resources__kicker {
-  font-family: var(--font-headline);
-  font-size: 20px;
-  line-height: 1;
-  font-weight: 900;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-
 .resources__title {
   font-family: var(--font-headline);
   font-weight: 900;
@@ -416,7 +400,7 @@
   text-transform: uppercase;
   font-size: 44px;
   line-height: 1.04;
-  margin: 4px 0 28px;
+  margin: 0 0 28px;
   color: var(--ink);
 }
 

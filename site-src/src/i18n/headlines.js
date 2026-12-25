@@ -20,7 +20,7 @@ function collect(wanted) {
 export function headlineStrings() {
   // titles, the words of the buttons, the wordmark in the nav
   const wanted = [
-    'resKicker', 'heroCta1', 'heroCta2', 'heroSkill', 'featEnter', 'comingSoon', 'copy', 'copied', 'computing', 'runBtn',
+    'heroCta1', 'heroCta2', 'heroSkill', 'featEnter', 'comingSoon', 'copy', 'copied', 'computing', 'runBtn',
     'batchRun', 'batchSampleBtn', 'batchDownload', 'batchFileChoose', 'batchFileRun', 'plotGenerate', 'bcpRun', 'bcpDownload',
     'convertBtn', 'compute', 'sendToQuery', 'calc', 'paperRead', 'citedLink', 'docToggle', 'videoDownload',
   ];

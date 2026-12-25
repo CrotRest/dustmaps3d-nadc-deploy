@@ -22,7 +22,7 @@ export function PackageSection() {
   return (
     <section id="package" className="package">
       <div className="info-head">
-        <div className="kicker">06 · {t.pkgTitle}</div>
+        <div className="kicker">06</div>
         <h2 className="section-title info-head__title">{t.pkgTitle}</h2>
         <p className="info-head__sub">{t.pkgSub}</p>
       </div>
@@ -63,7 +63,7 @@ export function CiteSection() {
     <section id="cite" className="cite">
       <div className="cite__head">
         <div className="info-head info-head--flush">
-          <div className="kicker">07 · {t.citeTitle}</div>
+          <div className="kicker">07</div>
           <h2 className="section-title info-head__title">{t.citeTitle}</h2>
           <p className="info-head__sub">{t.citeSub}</p>
         </div>
@@ -188,9 +188,7 @@ export function ResourcesBand() {
   return (
     <div id="resources" className="resources">
       <div className="resources__inner">
-        <div className="resources__kicker-row">
-          <span className="resources__kicker">08 · {t.resKicker}</span>
-        </div>
+        <div className="kicker">08</div>
         <h3 className="resources__title">{t.resTitle}</h3>
         <div className="resources__grid">
           {t.resources.map((r) => (
@@ -219,7 +217,7 @@ export function ContactAndFooter() {
   return (
     <div className="container">
       <section id="contact" className="contact">
-        <div className="kicker">09 · {t.contactTitle}</div>
+        <div className="kicker">09</div>
         <h2 className="contact__title">{t.contactTitle}</h2>
         <div className="contact__list">
           {t.contacts.map((c) => (
